@@ -52,6 +52,26 @@ Conéctalo (cable o Bluetooth) y presiona cualquier botón: el juego lo detecta 
 
 En **celular o tablet** aparecen los botones táctiles en la pantalla. En la **computadora** no aparecen: se juega con teclado, mouse o control.
 
+### Control de PlayStation o Xbox
+
+Conéctalo por cable o Bluetooth y presiona cualquier botón: el juego lo detecta solo (con vibración) y los textos de ayuda cambian a los botones de tu control.
+
+| Xbox | PlayStation | Acción |
+|---|---|---|
+| RT | R2 | Pedalear |
+| LT / LB | L2 / L1 | Bajar el cuerpo (pump, manual) |
+| A | ✕ | Saltar / aceptar en menús |
+| X | □ | Whip |
+| B | ○ | Levantarte / volver en menús |
+| Y | △ | Cambiar de cámara |
+| RB | R1 | Saltar / lanzar la bici |
+| Stick izq. / cruceta | Stick izq. / cruceta | Elegir línea / moverte en menús |
+| START | OPTIONS | Pausa |
+
+### Celular y tablet
+
+Los botones táctiles (PEDAL, ABAJO, SALTO, ◄ ►) solo aparecen en el celular o la tablet, y solo durante la carrera. Los menús se manejan tocando. El juego se juega en horizontal: si tienes el celular vertical, te pide girarlo. En la computadora no aparecen botones en pantalla: se juega con teclado, mouse o control.
+
 ## Cómo está organizado
 
 ```
