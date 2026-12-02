@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>RIDER #20 · Camino al Oro — BMX Racing</title>
+<style>
+html,body{margin:0;height:100%;background:#000;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none}
+#gl,#hud{position:fixed;left:0;top:0;display:block}
+#hud{z-index:2}
+#touch{position:fixed;inset:0;pointer-events:none;display:none;z-index:3}
+.tb{position:absolute;pointer-events:auto;width:64px;height:64px;border-radius:50%;background:rgba(255,255,255,.14);border:2px solid rgba(255,255,255,.45);color:#fff;font:bold 11px "Courier New",monospace;display:flex;align-items:center;justify-content:center;text-align:center;-webkit-tap-highlight-color:transparent}
+.tb.on{background:rgba(255,79,179,.5)}
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<canvas id="hud"></canvas>
+<div id="touch">
+  <div class="tb" data-k="left"  style="left:14px;bottom:24px">&#9664;</div>
+  <div class="tb" data-k="right" style="left:90px;bottom:24px">&#9654;</div>
+  <div class="tb" data-k="down"  style="left:52px;bottom:98px">ABAJO</div>
+  <div class="tb" data-k="pedal" style="right:14px;bottom:24px;width:78px;height:78px">PEDAL</div>
+  <div class="tb" data-k="down"  style="right:104px;bottom:24px;width:78px;height:78px">ABAJO</div>
+  <div class="tb" data-k="pop"   style="right:14px;bottom:114px">SALTO</div>
+  <div class="tb" data-k="assist" style="right:66px;top:14px;width:44px;height:44px">AYU</div>
+  <div class="tb" data-k="getup" style="left:14px;top:120px;width:70px;height:70px">R<br>LEVANTAR</div>
+  <div class="tb" data-k="pause" style="right:14px;top:14px;width:44px;height:44px">II</div>
+</div>
+<script>/*THREE*/</script>
+<script>/*GAME*/</script>
+</body>
+</html>

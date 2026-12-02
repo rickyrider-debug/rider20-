@@ -1,0 +1,9 @@
+# Netlify: publica el juego (index.html). Si conectas el repo, cada push vuelve a armar y publicar el juego.
+[build]
+  command = "python3 build.py"
+  publish = "."
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
