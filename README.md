@@ -10,6 +10,7 @@ Videojuego de **BMX Racing** para el navegador, hecho con **Three.js**. Corres c
 
 - **12 pistas** con escenario propio: Papendal, Sarrians, Sakarya, Santiago del Estero, Rock Hill, Pekín 2008, Londres 2012, Río 2016, Tokio 2020, París 2024 y dos R.Evolution. Están diseñadas según la Guía UCI de pistas BMX; los obstáculos son una interpretación.
 - **Competencia real:** formato oficial de la Copa del Mundo UCI (Ronda 1 → LCQ → eliminatorias → final de 8) o clásico de 3 motos. Categorías Élite, Sub-23 y Junior, masculina y femenina, con pilotos reales de las listas UCI.
+- **Rivales que te presionan y aprenden:** en todas las dificultades el grupo sale pegado hasta la primera curva, sin cerrarse de golpe en la puerta. En cada pista los rivales recuerdan tu línea, tu salida y los tramos donde pierdes velocidad, y con las carreras te leen mejor: anticipan tu línea y te atacan donde eres más lento. Si hay 2 o más pilotos del mismo país en la grilla, corren en equipo: se dan rebufo, uno tapa tu línea para cuidar al compañero que va adelante o te encierran entre los dos. La memoria se puede borrar en *Configuración*.
 - **Elección de carril:** desde las eliminatorias, el mejor clasificado elige primero.
 - **Partidor UCI:** voz, tonos de 632 Hz, pistón y parrilla. Puedes cargar tu propia grabación del partidor.
 - **Física calibrada con datos reales:** unos 55 km/h al pie de la rampa de 8 m, carreras de unos 40 s y reparto de pedaleo, bombeo y aire parecido al de pilotos élite.

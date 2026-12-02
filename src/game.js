@@ -346,6 +346,26 @@ function evalPlan(r,lip,p,a){
 function bestPlan(r,lip){let best=null;for(const p of [1,0])for(const a of [0,1]){const e=evalPlan(r,lip,p,a);if(!best||e.sc>best.sc+0.01)best={p,a,sc:e.sc,kind:e.kind};}return best;}
 
 /* ---- piloto automático / rivales ---- */
+/* ---- RIVALES QUE APRENDEN: guardan por pista tu línea (posición lateral) y tu velocidad cada 5 m, tu reacción en la puerta
+   y dónde eres más lento que ellos. Con más carreras te leen mejor: anticipan tu línea, te atacan donde pierdes tiempo y salen más parejos. */
+const PB=5,PKEY='bmx_ai_'+TRACK_ID;
+let PROF=(()=>{try{const o=JSON.parse(store.get(PKEY,'null'));if(o&&o.u)return o;}catch(e){}return{n:0,u:[],v:[],av:[],react:null};})();
+let PRUN=null;
+function profReset(){PROF={n:0,u:[],v:[],av:[],react:null};store.set(PKEY,JSON.stringify(PROF));}
+// cuánto te conocen: sube con las carreras en esta pista (llega al máximo a las 12) y con la dificultad
+const LEARN=()=>EVT&&EVT.tut?0:Math.min(1,PROF.n/12)*[0.4,0.55,0.75,0.9,1][diffIdx];
+// tu línea esperada en el punto s (lo que suelen hacer los rivales: leer tu salida de curva, tu labio preferido…)
+function predU(s,cur){const b=Math.floor(s/PB),u=PROF.u[b];return u==null?cur:lerp(cur,u,LEARN());}
+// ¿pierdes velocidad aquí comparado con ellos? (>0 = tu tramo débil)
+function weakAt(s){const b=Math.floor(s/PB),pv=PROF.v[b],av=PROF.av[b];return pv&&av?clamp((av-pv)/av*8,0,1):0;}
+function profSample(p,dt){if(!PRUN||p.air||p.crashT>0||p.s<2||p.s>FIN)return;const b=Math.floor(p.s/PB);const R=PRUN;
+  R.u[b]=(R.u[b]||0)+p.u*dt;R.v[b]=(R.v[b]||0)+p.v*dt;R.c[b]=(R.c[b]||0)+dt;
+  let sv=0,n=0;for(const o of rivals)if(o.crashT<=0&&!o.air&&Math.floor(o.s/PB)===b){sv+=o.v;n++;}if(n){R.av[b]=(R.av[b]||0)+sv/n*dt;R.ac[b]=(R.ac[b]||0)+dt;}}
+function profCommit(dnf){if(!PRUN||EVT.tut||dnf)return;const R=PRUN,k=PROF.n<3?0.5:0.25;
+  for(let b=0;b<R.c.length;b++){if(!R.c[b])continue;const u=R.u[b]/R.c[b],v=R.v[b]/R.c[b];PROF.u[b]=PROF.u[b]==null?u:lerp(PROF.u[b],u,k);PROF.v[b]=PROF.v[b]==null?v:lerp(PROF.v[b],v,k);
+    if(R.ac[b]){const a=R.av[b]/R.ac[b];PROF.av[b]=PROF.av[b]==null?a:lerp(PROF.av[b],a,k);}}
+  if(stats.react!=null&&stats.react<1.2)PROF.react=PROF.react==null?stats.react:lerp(PROF.react,stats.react,0.3);
+  PROF.n++;const r2=o=>o==null?null:Math.round(o*100)/100;store.set(PKEY,JSON.stringify({n:PROF.n,u:PROF.u.map(r2),v:PROF.v.map(r2),av:PROF.av.map(r2),react:r2(PROF.react)}));PRUN=null;}
 function aiCtl(r,dt,ctx){
   const c=r.ctl;c.pedal=false;c.absorb=false;c.pop=false;c.sprint=false;c.brake=false;c.steer=0;
   if(r.crashT>0)return c;
@@ -382,21 +402,29 @@ function aiCtl(r,dt,ctx){
   const HWA=TR.hw(sAhead),HWr=TR.hw(r.s);
   if(r.s>30&&dA){const vv=Math.max(r.v,4)*1.08;let best=-dA*(HWA-0.6);for(let k=0;k<=14;k++){const uu=dA*(HWA-0.6)-dA*k*(2*HWA-1.2)/14;if(bermGrip(sAhead+4,uu,vv)<0.82){best=uu;break;}}tu=best;}
   else if(r.s>30)tu=r.lane*0.6;
-  for(const o of ctx.riders){if(o===r||o.crashT>0)continue;const ds=o.s-r.s;if(ds>-0.5&&ds<4&&Math.abs(o.u-r.u)<1.1){tu=o.u+(r.u>=o.u?1.4:-1.4);}}
+  for(const o of ctx.riders){if(o===r||o.crashT>0)continue;const ds=o.s-r.s,mate=r.team&&o.team===r.team,gap=mate?1.7:1.1;if(ds>-0.5&&ds<4&&Math.abs(o.u-r.u)<gap){tu=o.u+(r.u>=o.u?gap+0.3:-gap-0.3);}}   // a un compañero de equipo le dejan más espacio
   if(ctx.hazards)for(const hz of ctx.hazards){const ds=hz.s-r.s;if(ds>-2&&ds<(hz.side?7:14)&&Math.abs(hz.u-tu)<1.6){tu=hz.u+(r.u>=hz.u?2.0:-2.0);if(Math.abs(tu)>HWr-0.6)tu=hz.u-(r.u>=hz.u?2.0:-2.0);}}
   tu=clamp(tu,-HWr+0.6,HWr-0.6);
   if(hab==='emocion'&&ctx.player&&Math.abs(ctx.player.s-r.s)<3&&r.s>25)tu=lerp(tu,ctx.player.u,0.6);
-  const P=ctx.player,AG=DIFF().agg;
-  if(P&&!r.isPlayer&&AG>0&&P.crashT<=0&&r.crashT<=0&&!EVT.tut){const ds=P.s-r.s,bermA=TR.dir(P.s+14)||TR.dir(P.s+5);
+  const P=ctx.player,AG=DIFF().agg,LRN=LEARN(),early=r.s<START_CALM;
+  // TÁCTICA DE EQUIPO: dos o más pilotos del mismo país en la grilla (no juegan contra ti si son de Ecuador)
+  if(P&&r.mates&&!r.friendly&&P.crashT<=0&&r.crashT<=0&&!EVT.tut&&!early){const TK=Math.max(0.35,AG),lead=r.mates.reduce((a,b)=>b.s>a.s?b:a,r),ds=P.s-r.s;
+    if(lead!==r&&lead.s>P.s&&r.s>P.s-1&&r.s<lead.s){tu=lerp(tu,predU(P.s+5,P.u),0.75*TK);r.teamMode='escolta';}        // el compañero va delante: le cubre la espalda tapando tu línea
+    else if(P.s>lead.s&&ds>-1&&ds<12){const pair=r.mates.filter(m=>P.s-m.s>-1&&P.s-m.s<12).concat(r).sort((a,b)=>a.u-b.u);
+      if(pair.length>=2){const side=pair.indexOf(r)===0?-1:1;tu=lerp(tu,clamp(predU(P.s+6,P.u)+side*1.25,-HWr+0.6,HWr-0.6),0.8*TK);r.teamMode='pinza';}}   // vas delante de los dos: uno por dentro y otro por fuera
+    else r.teamMode='';}
+  if(P&&!r.isPlayer&&AG>0&&P.crashT<=0&&r.crashT<=0&&!EVT.tut&&!early&&!(r.friendly)&&r.teamMode!=='pinza'&&r.teamMode!=='escolta'){const ds=P.s-r.s,bermA=TR.dir(P.s+14)||TR.dir(P.s+5);
     if(ds>-1.5&&ds<14&&Math.random()<AG+0.2){
       if(r.role==='under'&&bermA&&bermGrip(P.s+8,bermA*(TR.hw(P.s+8)-0.7),r.v*1.05)<0.97)tu=bermA*(TR.hw(P.s+8)-0.7);                       // se mete por debajo en la curva
       else if(r.role==='over'&&bermA)tu=-bermA*(TR.hw(P.s+8)-0.9);                  // intenta pasar por arriba del peralte
       else if(r.role==='sandL'&&ds<5)tu=P.u+1.0;                            // sándwich por la izquierda
       else if(r.role==='sandR'&&ds<5)tu=P.u-1.0;                            // sándwich por la derecha
       else if(ds<9)tu=lerp(tu,P.u+(r.u>=P.u?0.85:-0.85),AG);}               // pegado a tu rueda
-    if(ds<0&&ds>-7&&(r.role==='block'||r.role==='chase'||AG>0.7))tu=lerp(tu,P.u,AG*0.85); // delante tuyo: te bloquea la línea
+    if(ds<0&&ds>-7&&(r.role==='block'||r.role==='chase'||AG>0.7))tu=lerp(tu,predU(P.s+4,P.u),AG*0.85); // delante tuyo: te bloquea la línea (la que sabe que vas a tomar)
+    if(LRN>0.2&&ds>0&&ds<8){const pu=predU(P.s+8,P.u);tu=lerp(tu,pu+(pu>0?-1.3:1.3),0.45*LRN);}   // detrás tuyo: va por el lado que sueles dejar libre
     tu=clamp(tu,-HWr+0.5,HWr-0.5);}
-  const du=tu-r.u;c.steer=Math.abs(du)<0.1?0:clamp(du*(0.8+AG*0.7),-1,1);
+  if(r.s<25)tu=r.lane;                                                   // en la rampa cada uno sigue en su carril
+  const du=tu-r.u;c.steer=Math.abs(du)<0.1?0:clamp(du*(0.8+AG*0.7),-1,1)*(early?clamp((r.s-25)/(START_CALM-25),0.35,1)*0.6:1);   // hasta el primer obstáculo se mueven suave
   return c;
 }
 
@@ -1559,7 +1587,7 @@ function roundTheme(){return CUR.alwaysNight?'night':'day';}
 function styleFor(d){const n=NAT[d.nat]||NAT.AIN;return{tag:d.plate+' '+d.short,tagCol:n[2],jersey:n[0],helmet:n[1],frame:n[1],pants:0x24242c,plate:d.plate,rim:n[0],bike:bikeFor(d)||d.bike,female:d.female};}
 
 /* ---- elección de carril (como en una carrera real): después de clasificar, el mejor ubicado elige primero ---- */
-let GP=null;
+let GP=null,TEAMS=[];const START_CALM=42;   // metros desde la puerta en que los rivales no te cierran
 function gatePickOn(){if(EVT.tut)return false;if(EVT.wc)return EVT.stage.type==='elim'||EVT.stage.type==='final';return EVT.round==='semi'||EVT.round==='final';}
 // orden de elección: resultado de la ronda anterior (Copa del Mundo: lista de clasificados; formato clásico: puntos)
 function pickOrder(h){if(EVT.wc){const q=EVT.qual||[];const ix=d=>{const i=q.indexOf(d);return i<0?999+(EVT.seed.get(d)||0):i;};return h.slice().sort((a,b)=>ix(a)-ix(b));}
@@ -1585,6 +1613,10 @@ function setupRace(){
       pm.isPl=true;pm.bodyP.visible=false;pm.tag.visible=false;pm.g.visible=false;riderMeshes.set(player,pm);}
     else{const r=newRider({role:['under','over','sandL','sandR','block','chase','chase'][i%7],lane:u,u,P:1950*d.sk,baseP:1950*d.sk,F:820*d.sk,tech:d.tech,skill:d.sk,react:d.react+rnd(0,0.06),name:d.short,data:d,gate:lane});r.y=TR.h(r.s);riderMeshes.set(r,buildRiderMesh(styleFor(d)));rivals.push(r);riders.push(r);}});
   for(const [,m] of riderMeshes)addOutlines(m.g);applyStyleAll();envIntensity(scene);
+  {const byN={};for(const r of rivals)(byN[r.data.nat]=byN[r.data.nat]||[]).push(r);TEAMS=[];
+    for(const n in byN)if(byN[n].length>=2){const t=byN[n];TEAMS.push([n,t.length]);for(const r of t){r.team=n;r.mates=t.filter(o=>o!==r);r.friendly=n===(player&&player.data.nat);}}}
+  {const L=LEARN();if(L>0&&PROF.react!=null)for(const r of rivals)if(r.react>PROF.react)r.react=lerp(r.react,Math.max(0.09,PROF.react),0.35*L);}   // si sales rápido, ellos también afinan la salida
+  PRUN={u:[],v:[],c:[],av:[],ac:[]};
   GP=null;if(gatePickOn()){for(const r of riders)r.picked=false;GP={order:pickOrder(h).map(d=>riders.find(r=>r.data===d)).filter(Boolean),taken:{},i:0,sel:0,done:false};gpAuto();}
   ANN={};msgs=[];bannerO=null;raceT=0;endT=0;allDoneT=0;rank=1;prevRank=1;throwT=0;hint=null;cue=null;
   stats={maxV:0,react:null,crashes:0};gateDrop=0;gateW=0;gateHit=0;gateBar.rotation.x=0;state='intro';stateT=0;
@@ -1623,6 +1655,7 @@ const CFG=[
   {n:'LENTE GOPRO',v:()=>gopro?'ACTIVADA':'DESACTIVADA',c:()=>gopro?'#7CFFB2':'#aaa',d:()=>'Gran angular desde el casco. Desactívala si va lento.',change:()=>{gopro=!gopro;store.set('bmx_gopro',gopro?'1':'0');}},
   {n:'SONIDO DEL PARTIDOR',v:()=>GATEAUD.use&&GATEAUD.buf?'TU GRABACIÓN':'RECREADO (UCI)',c:()=>GATEAUD.use&&GATEAUD.buf?'#7CFFB2':'#ffd21a',d:()=>GATEAUD.err||(GATEAUD.buf?'Archivo: '+GATEAUD.name+' · ◀ ▶ cambiar · ENTER cargar otro':'Voz, tonos de 632 Hz, pistón y parrilla según la norma UCI. ENTER: carga tu grabación real del partidor.'),
     change:()=>{if(GATEAUD.buf&&GATEAUD.drop!=null){GATEAUD.use=!GATEAUD.use;store.set('bmx_gate_use',GATEAUD.use?'1':'0');}else{try{gateInput.click();}catch(e){}}},enter:()=>{try{gateInput.click();}catch(e){}}},
+  {n:'MEMORIA DE LOS RIVALES',v:()=>PROF.n?PROF.n+' carreras aquí':'VACÍA',c:()=>PROF.n?'#ffb0d0':'#aaa',d:()=>'Los rivales aprenden tu línea, tu salida y dónde pierdes velocidad en cada pista, y te presionan ahí. ENTER: borrar lo que saben de esta pista ('+CUR.name+').',enter:()=>{profReset();msg('Memoria de los rivales borrada','#ffb0d0',14);},change:()=>{}},
   {n:'VOLVER AL MENÚ',v:()=>'',c:()=>'#fff',d:()=>'ESC también vuelve.',enter:cfgBack,back:true}];
 function drawConfig(){panel(0.72);
   T('CONFIGURACIÓN',LW/2,LH*0.08,40,'#ffd21a');T(howTo('W/S o mouse para elegir · A/D o ◀ ▶ para cambiar · ENTER / clic · ESC volver','Toca ◀ ▶ para cambiar cada opción','▲ ▼ para elegir · ◄ ► para cambiar · '+padB()+' volver'),LW/2,LH*0.08+32,12,'#ccc');
@@ -1747,12 +1780,17 @@ function raceUpdate(dt){
   const ctx={riders,raceT,player};
   for(const r of rivals){if(!r.started){if(raceT>=r.react)r.started=true;else continue;}aiCtl(r,dt,ctx);}
   if(!player.started&&(player.ctl.pedal||window.__auto)){player.started=true;stats.react=raceT;}
-  {const Dd=DIFF(),lf=clamp((myLvl-55)/40,0.35,1),nT=2+Math.round(lf*3);
+  if(player&&!player.isAI)profSample(player,dt);
+  {const Dd=DIFF(),LRN=LEARN(),lf=clamp((myLvl-55)/40,0.35,1)+LRN*0.25,nT=2+Math.round(Math.min(1,lf)*3),firstB=TR.B[1]||60,sp=clamp(1-(player.s-firstB-10)/30,0,1);
     // el trencito: los más cercanos detrás tuyo (2 a 5 según tu nivel) se pegan y buscan pasarte; el resto, menos
     const tren=new Set(rivals.filter(r=>r.crashT<=0&&player.s-r.s>-1&&player.s-r.s<30).sort((a,b)=>(player.s-a.s)-(player.s-b.s)).slice(0,nT));
     if(!EVT.tut)for(const r of rivals){const gap=player.s-r.s;let b=0;
-      if(gap>1.2)b=Dd.rubber*lf*clamp((gap-1.2)/(tren.has(r)?5:10),0,1)*(tren.has(r)?0.5:0.25);         // en trencito: si vas adelante se te pegan (más cuanto mejor es tu nivel)
-      for(const o of riders){if(o===r)continue;const d=o.s-r.s;if(d>0.6&&d<3.5&&Math.abs(o.u-r.u)<1.3&&!r.air){b+=0.035;break;}}  // rebufo detrás de otro
+      if(gap>1.2)b=Dd.rubber*lf*clamp((gap-1.2)/(tren.has(r)?5:10),0,1)*(tren.has(r)?0.5:0.25);
+      // SALIDA: hasta pasar la primera curva el grupo va pegado en cualquier dificultad (los de atrás empujan, los de adelante no se escapan en los niveles fáciles)
+      if(sp>0&&raceT>0.3){if(gap>0.4)b=Math.max(b,sp*clamp((gap-0.4)/3.5,0,1)*(0.55-0.12*diffIdx*0.25+(-Dd.off)*1.6));else if(gap<-3.5)b-=sp*clamp((-gap-3.5)/8,0,1)*0.22*(1-diffIdx/4);}
+      else if(diffIdx<2&&gap>4)b=Math.max(b,clamp((gap-4)/14,0,1)*0.12);   // en fácil también hay alguien cerca durante toda la carrera
+      if(LRN>0&&gap>0&&gap<10)b+=0.08*LRN*weakAt(player.s);   // te atacan en los tramos donde sabes que pierdes velocidad         // en trencito: si vas adelante se te pegan (más cuanto mejor es tu nivel)
+      for(const o of riders){if(o===r)continue;const d=o.s-r.s;if(d>0.6&&d<3.5&&Math.abs(o.u-r.u)<1.3&&!r.air){b+=(r.team&&o.team===r.team)?0.06:0.035;break;}}  // rebufo detrás de otro (más si es su compañero: se ayudan)
       if(player.s>TR.B[6]&&gap>-3&&gap<12)b+=Dd.agg*0.08;               // en la recta final atacan
       r.P=r.baseP*(1+b);r.F=r.baseP*0.42*(1+b);}}
   const n=Math.max(1,Math.ceil(dt*120)),h=dt/n;
@@ -1787,7 +1825,7 @@ function raceUpdate(dt){
       // cada choque es distinto: puede caerse uno, el otro, los dos o ninguno
       const rear=Math.abs(a.s-b.s)>1.05&&Math.abs(a.u-b.u)<0.45,rel=Math.abs(a.v-b.v);
       const imp=clamp(0.15+rel/6+((a.air||b.air)?0.5:0)+(back.air&&back.vy<-4.5&&dy<0.45?0.6:0)+(rear?0.25:0),0,1.6);
-      const Pf=(Math.min(a.s,b.s)<14?0:1)*clamp(imp-0.2,0,1.3)*(pl?(front.isPlayer?0.3:0.5):0.3),x=Math.random();/* en la rampa de salida nadie se cae por un roce */let fa=false,fb=false;
+      const Pf=(Math.min(a.s,b.s)<14?0:Math.min(a.s,b.s)<70?0.5:1)*clamp(imp-0.2,0,1.3)*(pl?(front.isPlayer?0.3:0.5):0.3)*(a.team&&a.team===b.team?0.3:1),x=Math.random();/* en la rampa de salida nadie se cae por un roce */let fa=false,fb=false;
       if(x<Pf*0.2)fa=fb=true;else if(x<Pf*0.65)fa=true;else if(x<Pf)fb=true;
       const pf=[0.3,0.5,0.8,1,1.15][diffIdx];
       if(back.isPlayer&&fa&&(Math.random()>pf||EVT.tut))fa=false;if(front.isPlayer&&fb&&(Math.random()>pf||EVT.tut))fb=false;
@@ -1838,7 +1876,7 @@ function raceUpdate(dt){
   if(p.finishT!=null){endT+=dt;if(endT>2.0)finishRace();}
   else if(fin.length===rivals.length){allDoneT+=dt;if(allDoneT>20)finishRace();}
 }
-function finishRace(){
+function finishRace(){profCommit(player&&player.finishT==null);
   // completar la carrera de quienes aún no llegan (simulación rápida, sin dibujar)
   const h=1/120;let g=0;const ctx={riders,raceT,player};
   while(rivals.some(r=>r.finishT==null)&&g<120*70){for(const r of rivals){if(r.finishT!=null)continue;r.started=true;aiCtl(r,h,ctx);stepRider(r,r.ctl,h*TS,false);if(r.s>=FIN)r.finishT=raceT-(r.s-FIN)/Math.max(1,r.v*TS);}raceT+=h;g++;}
@@ -2383,6 +2421,8 @@ function drawIntro(){
       st.type==='lcq'?'Última oportunidad: '+n+' pilotos, solo pasan los 2 primeros de cada manga.':st.type==='motos'?'3 motos por puntos en mangas de '+Math.min(...st.heats.map(h=>h.length))+' a '+Math.max(...st.heats.map(h=>h.length))+': pasan los 4 con menos puntos.':
       st.type==='final'?'Final de '+st.heats[0].length+': una sola carrera. El que cruza primero gana la ronda.':st.name+' · '+n+' pilotos en mangas de '+Math.min(...st.heats.map(h=>h.length))+' a '+Math.max(...st.heats.map(h=>h.length))+': una carrera, pasan los 4 primeros.',LW/2,LH*0.08+78,13,'#fff');}
   else T(EVT.round==='final'?'Una sola carrera. El que cruza primero es campeón.':EVT.round==='semi'?(SEMI_RUNS===1?'Una sola carrera con 4 rivales de otra manga: termina entre los '+ADV+' primeros para ir a la final.':'Semifinal olímpica a 3 mangas por puntos: pasan los '+ADV+' primeros a la final.'):(OLYF?'Series de 6 a 3 mangas: puntos = puesto, pasan los '+ADV+' con menos puntos.':'Necesitas terminar entre los '+ADV+' primeros de tu manga tras 3 motos.'),LW/2,LH*0.08+78,13,'#fff');
+  {const L=LEARN(),bits=[];if(TEAMS.length)bits.push('EQUIPOS: '+TEAMS.map(t=>t[0]+' ×'+t[1]+(t[0]===(player&&player.data.nat)?' (tus compañeros)':'')).join(' · ')+' — corren juntos');
+    if(L>0.05)bits.push('Te conocen en esta pista: '+Math.round(L*100)+' % ('+PROF.n+' carreras)');if(bits.length)T(bits.join('   ·   '),LW/2,LH*0.08+93,11,'#ffb0d0','center',false);}
   const h=GP?GP.order.slice():riders.slice().sort((a,b)=>a.gate-b.gate);const tx=LW/2-345,ty=LH*0.08+106;
   T('CARRIL',tx,ty,11,'#aaa','left',false);T('PLACA',tx+70,ty,11,'#aaa','left',false);T('PILOTO',tx+130,ty,11,'#aaa','left',false);T('PAÍS',tx+390,ty,11,'#aaa','left',false);T('NIVEL',tx+460,ty,11,'#aaa','left',false);T('BICI',tx+580,ty,11,'#aaa','left',false);
   if(EVT.round!=='final'&&EVT.run>1)T('PTS',tx+690,ty,11,'#aaa','right',false);
