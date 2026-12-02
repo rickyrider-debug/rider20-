@@ -286,7 +286,7 @@ function crashType(r,cause){
   if(cause==='emocion_flat'||cause==='gapgrass'||cause==='whip')return'flat';
   if(TR.inBerm(r.s))return'slip';
   return'side';}
-function startCrash(r,cause,o){o=o||{};if(r.isPlayer)crowdBump(0.8);
+function startCrash(r,cause,o){o=o||{};if(r.isPlayer){crowdBump(0.8);rumble(1,1,420);}
   const air=r.air,v=Math.max(0,air?r.vx:r.v),vy=air?r.vy:0,h0=air?Math.max(0,r.y-TR.h(r.s)):0,dir=TR.dir(r.s)||1,k=crashType(r,cause);
   const R=rnd,sg=()=>Math.random()<0.5?-1:1;
   const mk=mu=>({s:r.s,u:r.u,h:h0,vs:v,vu:0,vh:Math.max(0,vy*0.4),rx:0,ry:0,rz:0,wx:0,wy:0,wz:0,mu,rest:sg(),rollT:0});
@@ -498,11 +498,49 @@ hud.addEventListener('pointerdown',e=>{AU.unlock();const r=hud.getBoundingClient
   if(state==='intro'&&GP&&!GP.done)return;if(state!=='pause')pressed.enter=true;});
 hud.addEventListener('wheel',e=>{if(state==='podios'){podScroll=Math.max(0,podScroll+(e.deltaY>0?1:-1));e.preventDefault();}
   else if(state==='config'){cfgSel=(cfgSel+CFG.length+(e.deltaY>0?1:-1))%CFG.length;e.preventDefault();}},{passive:false});
-const isTouch=('ontouchstart' in window)||navigator.maxTouchPoints>0;
-if(isTouch){$('touch').style.display='block';document.querySelectorAll('.tb').forEach(b=>{const k=b.dataset.k;
+// ---- modo de entrada: TÁCTIL (celular/tablet) · TECLADO/MOUSE (computadora) · CONTROL (PlayStation / Xbox) ----
+// Un celular tiene puntero "grueso" (el dedo) y ningún puntero fino; una laptop con pantalla táctil tiene mouse/touchpad, así que arranca sin botones.
+const mm=q=>{try{return matchMedia(q).matches;}catch(e){return false;}};
+const isPhone=mm('(pointer: coarse)')&&!mm('(any-pointer: fine)');
+let inputMode=isPhone?'touch':'kb';
+const isTouch=isPhone;   // (lo usan otras partes del juego para textos y tamaños)
+function setInputMode(m){if(inputMode===m)return;inputMode=m;touchVis();}
+function touchVis(){const show=inputMode==='touch'&&(state==='race'||state==='gate'||state==='crashOut'||state==='intro');const el=$('touch');if(el)el.style.display=show?'block':'none';const gu=$('tbGetup');if(gu&&show)gu.style.display=player&&player.down?'flex':'none';}
+document.querySelectorAll('.tb').forEach(b=>{const k=b.dataset.k;
   const on=e=>{e.preventDefault();AU.unlock();if(!keys[k])pressed[k]=true;keys[k]=true;b.classList.add('on');};
   const off=e=>{e.preventDefault();keys[k]=false;b.classList.remove('on');};
-  b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointercancel',off);b.addEventListener('pointerleave',off);});}
+  b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointercancel',off);b.addEventListener('pointerleave',off);});
+addEventListener('touchstart',()=>setInputMode('touch'),{passive:true});
+addEventListener('keydown',()=>{if(inputMode!=='kb')setInputMode('kb');},true);
+addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&inputMode==='touch'&&!isPhone)setInputMode('kb');});
+
+/* ---- CONTROL DE PLAYSTATION / XBOX (API Gamepad, mapeo estándar: los dos usan los mismos números de botón) ----
+   RT/R2 pedalear · LT/L2 bajar el cuerpo (pump) · A/✕ saltar · X/□ whip · B/○ levantarte · Y/△ cámara · RB/R1 lanzar la bici
+   LB/L1 bajar el cuerpo · stick izquierdo o cruceta: línea · START/OPTIONS pausa · SELECT/SHARE ayuda.
+   En los menús: cruceta/stick para moverte, A/✕ aceptar, B/○ volver.                                                       */
+const GPAD={i:-1,type:'',down:{},rep:{},name:''};
+const gpType=id=>/054c|playstation|dualshock|dualsense|wireless controller|ps[345]/i.test(id)?'ps':/045e|xbox|xinput/i.test(id)?'xbox':'gen';
+addEventListener('gamepadconnected',e=>{GPAD.i=e.gamepad.index;GPAD.type=gpType(e.gamepad.id);GPAD.name=GPAD.type==='ps'?'PLAYSTATION':GPAD.type==='xbox'?'XBOX':'CONTROL';
+  setInputMode('pad');AU.unlock&&AU.unlock();msg('🎮 CONTROL '+GPAD.name+' CONECTADO','#7CFFB2',16);rumble(0.4,0.4,160);});
+addEventListener('gamepaddisconnected',e=>{if(e.gamepad.index===GPAD.i){GPAD.i=-1;for(const k in GPAD.down)if(GPAD.down[k])keys[k]=false;GPAD.down={};msg('CONTROL DESCONECTADO','#ffb0b0',14);setInputMode(isPhone?'touch':'kb');}});
+function rumble(strong,weak,ms){try{const g=GPAD.i>=0&&navigator.getGamepads()[GPAD.i];const va=g&&g.vibrationActuator;if(va&&va.playEffect)va.playEffect('dual-rumble',{duration:ms,strongMagnitude:Math.min(1,strong),weakMagnitude:Math.min(1,weak)});}catch(e){}}
+function gpSet(k,on){if(on&&!GPAD.down[k]){pressed[k]=true;keys[k]=true;}else if(!on&&GPAD.down[k])keys[k]=false;GPAD.down[k]=on;}
+// stick y cruceta en los menús: repetición automática al mantener (como un teclado)
+function gpNav(k,on,dt){if(!on){GPAD.rep[k]=0;gpSet(k,false);return;}if(!GPAD.down[k]){gpSet(k,true);GPAD.rep[k]=0.38;return;}GPAD.rep[k]-=dt;if(GPAD.rep[k]<=0){pressed[k]=true;GPAD.rep[k]=0.14;}}
+function pollGamepad(dt){if(!navigator.getGamepads)return;const all=navigator.getGamepads();let g=GPAD.i>=0?all[GPAD.i]:null;
+  if(!g){for(const c of all)if(c&&c.connected){g=c;GPAD.i=c.index;GPAD.type=gpType(c.id);break;}if(!g)return;}
+  const B=n=>{const b=g.buttons[n];return!!b&&(b.pressed||b.value>0.3);},ax=g.axes||[],lx=ax[0]||0,ly=ax[1]||0;
+  // cualquier uso del control lo vuelve el modo activo (y oculta los botones táctiles)
+  if(inputMode!=='pad'){let any=Math.abs(lx)>0.5||Math.abs(ly)>0.5;for(let n=0;n<g.buttons.length&&!any;n++)any=B(n);if(any)setInputMode('pad');}
+  const inRace=state==='race'||state==='gate';
+  const L=B(14)||lx<-0.38,Rt=B(15)||lx>0.38,U=B(12)||ly<-0.5,D=B(13)||ly>0.5;
+  if(inRace){gpSet('pedal',B(7)||U);gpSet('down',B(6)||B(4)||D);gpSet('left',L);gpSet('right',Rt);
+    gpSet('pop',B(0)||B(5));gpSet('trick',B(2));gpSet('getup',B(1));gpSet('view',B(3));gpSet('pause',B(9));gpSet('assist',B(8));gpSet('enter',false);}
+  else{gpNav('pedal',U,dt);gpNav('down',D,dt);gpNav('left',L,dt);gpNav('right',Rt,dt);
+    gpSet('enter',B(0));gpSet('pop',false);gpSet('pause',B(1)||B(9));gpSet('change',B(3));gpSet('getup',false);gpSet('trick',false);gpSet('view',false);gpSet('assist',false);}}
+// nombre del botón según lo que estés usando: teclado, Xbox o PlayStation
+const BTN={pedal:['W','RT','R2'],down:['S','LT','L2'],pop:['E','A','✕'],line:['A / D','◄ ►','◄ ►'],getup:['R','B','○'],trick:['SHIFT','X','□'],throw:['ESPACIO','A','✕'],view:['V','Y','△'],pause:['ESC','START','OPTIONS']};
+const btn2=k=>{const b=BTN[k];return inputMode==='pad'?(GPAD.type==='ps'?b[2]:b[1]):inputMode==='touch'?({pedal:'PEDAL',down:'ABAJO',pop:'SALTO',line:'◄ ►',getup:'LEVANTAR',throw:'SALTO',trick:'—',view:'—',pause:'II'})[k]:b[0];};
 
 /* ============================ DATOS: PILOTOS OLÍMPICOS REALES ============================ */
 // Fuente de nombres, países y dorsales: Olympedia, BMX racing masculino de París 2024 y de Tokio 2020.
@@ -1656,7 +1694,7 @@ function goTitle(){state='title';stateT=0;applyTheme('day');for(const [r,m] of r
 /* ---- eventos físicos ---- */
 EV={
   takeoff(r,pop){if(r.isPlayer){AU.fx('whoosh');if(TUT){if(pop){TUT.popped=true;TUT.popPress=true;TUT.landed=false;}else if(TUT.waiting&&TUT_STEPS[TUT.i]&&TUT_STEPS[TUT.i].key==='pop'&&!TUT.did)TUT.missPop=true;}}},
-  land(r,kind,vn){motionLand(r,vn);if(!arcade&&player&&Math.hypot(r.s-player.s,r.u-player.u)<45){const nb=Math.round(clamp(vn*1.6,2,12));for(let i=0;i<nb;i++)emitDust(r,'land',clamp(vn/5,0.6,1.5));}
+  land(r,kind,vn){motionLand(r,vn);if(r.isPlayer&&vn>2)rumble(clamp(vn/9,0.1,0.9)*(kind==='case'||kind==='flat'?1.3:1),clamp(vn/6,0.2,1),90+vn*14);if(!arcade&&player&&Math.hypot(r.s-player.s,r.u-player.u)<45){const nb=Math.round(clamp(vn*1.6,2,12));for(let i=0;i<nb;i++)emitDust(r,'land',clamp(vn/5,0.6,1.5));}
     if(r.isPlayer&&r.airT>0.75)crowdBump(0.7+Math.min(0.3,(r.airT-0.75)));if(arcade&&vn>2.5)for(let i=0;i<4;i++)emitPuff(r,true);
     if(r.isPlayer&&r.airT>0.7&&kind!=='crash'&&!EVT.tut){airPop={v:WT(r.airT),t:1.6,whip:!!r.whipped};if(r.whipped)AU.fx('pass');}
     if(r.isPlayer)r.whipped=false;
@@ -2185,7 +2223,7 @@ function drawHUD(){
         hx.fillStyle=`rgba(255,${Math.round(180*(1-gr))},60,0.85)`;hx.fillRect(bx,by,bw*gr,6);
         hx.fillStyle=sm>0.6&&Math.floor(time*12)%2?'#fff':'#ff2030';hx.fillRect(bx,by+8,bw*sm,6);
         T(sm>0.05?'¡LA LLANTA RESBALA!':'AGARRE',LW/2,by-12,sm>0.05?15:11,sm>0.05?'#ff4060':'#ffb0a0');}}
-    if(DIFF().help&&state==='race'&&!EVT.tut){const keysH=[['W','PEDALEAR',keys.pedal],['S','ABAJO / PUMP',keys.down],['E','SALTAR',false],['A D','LÍNEA',keys.left||keys.right],['R','LEVANTARTE',false]];
+    if(DIFF().help&&state==='race'&&!EVT.tut){const keysH=[[btn2('pedal'),'PEDALEAR',keys.pedal],[btn2('down'),'ABAJO / PUMP',keys.down],[btn2('pop'),'SALTAR',false],[btn2('line'),'LÍNEA',keys.left||keys.right],[btn2('getup'),'LEVANTARTE',false]];
       const bw=104,bx=LW/2-bw*keysH.length/2,by=LH-150;keysH.forEach((k,i)=>{const on=k[2]||(cue&&((cue.type==='down'||cue.type==='pump')&&k[0]==='S'||cue.type==='up'&&k[0]==='W'));
         hx.fillStyle=on?'rgba(255,210,26,0.55)':'rgba(0,0,0,0.45)';hx.fillRect(bx+i*bw+4,by,bw-8,34);T(k[0],bx+i*bw+bw/2,by+11,14,'#fff');T(k[1],bx+i*bw+bw/2,by+26,9,'#ddd','center',false);});}
     if(hint&&state==='race'){const a=hint.warn?0.75+Math.sin(time*14)*0.25:1;hx.globalAlpha=a;T(hint.t,LW/2,LH*0.72,hint.warn?18:15,hint.c);hx.globalAlpha=1;}
@@ -2195,14 +2233,14 @@ function drawHUD(){
     if(EVT&&EVT.tut&&TUT){const k=Math.min(TUT.i,TUT_STEPS.length-1),S=TUT_STEPS[k];hx.fillStyle='rgba(10,30,40,0.78)';hx.fillRect(LW/2-330,LH*0.09,660,78);hx.strokeStyle='#8ff';hx.lineWidth=2;hx.strokeRect(LW/2-330,LH*0.09,660,78);
       T(TUT.i>=TUT_STEPS.length?'¡COMPLETADO!':'PASO '+(TUT.i+1)+'/'+TUT_STEPS.length+' · '+S.t,LW/2,LH*0.09+18,16,'#8ff');
       if(TUT.i<TUT_STEPS.length)wrapT(S.d,620,13).forEach((l,i)=>T(l,LW/2,LH*0.09+42+i*17,13,'#fff','center',false));
-      if(TUT.waiting){const k2=S.key==='down'?'S':S.key==='pop'?(S.t==='LA META'?'ESPACIO':'E'):'A / D',pl=0.85+0.15*Math.sin(time*8);
+      if(TUT.waiting){const k2=S.key==='down'?btn2('down'):S.key==='pop'?(S.t==='LA META'?btn2('throw'):btn2('pop')):btn2('line'),pl=0.85+0.15*Math.sin(time*8);
         hx.fillStyle='rgba(0,0,0,0.35)';hx.fillRect(0,0,LW,LH);hx.save();hx.translate(LW/2,LH*0.45);hx.scale(pl,pl);
         T('CÁMARA LENTA',0,-46,14,'#8ff');T('PRESIONA '+k2,0,0,40,'#ffd21a');hx.restore();}
       else if(TUT.retry>0)T('Repitiendo el tramo...',LW/2,LH*0.45,18,'#ffd21a');}
     if(state==='gate')drawGate();
-    if(state==='race'&&raceT<7&&EVT.round==='moto'&&EVT.run===1){hx.globalAlpha=Math.min(1,7-raceT);T('W pedalear (mantener) · S bajar el cuerpo / pump · E saltar · SHIFT whip en el aire · A D línea · ESPACIO lanzar la bici · R levantarte si caes · T ayuda',LW/2,LH-108,11,'#fff');hx.globalAlpha=1;}
+    if(state==='race'&&raceT<7&&EVT.round==='moto'&&EVT.run===1){hx.globalAlpha=Math.min(1,7-raceT);T(btn2('pedal')+' pedalear (mantener) · '+btn2('down')+' bajar el cuerpo / pump · '+btn2('pop')+' saltar · '+btn2('trick')+' whip en el aire · '+btn2('line')+' línea · '+btn2('throw')+' lanzar la bici · '+btn2('getup')+' levantarte si caes',LW/2,LH-108,11,'#fff');hx.globalAlpha=1;}
     if(p.down&&state==='race'){hx.fillStyle='rgba(60,0,10,0.45)';hx.fillRect(0,0,LW,LH);const left=Math.max(0,5-p.downT);
-      T('¡TE CAÍSTE!',LW/2,LH*0.3,40,'#ff4060');T('PRESIONA  R  MUCHAS VECES RÁPIDO PARA LEVANTARTE',LW/2,LH*0.3+44,20,Math.floor(time*8)%2?'#fff':'#ffd21a');
+      T('¡TE CAÍSTE!',LW/2,LH*0.3,40,'#ff4060');T('PRESIONA  '+btn2('getup')+'  MUCHAS VECES RÁPIDO PARA LEVANTARTE',LW/2,LH*0.3+44,20,Math.floor(time*8)%2?'#fff':'#ffd21a');
       hx.fillStyle='rgba(0,0,0,0.6)';hx.fillRect(LW/2-220,LH*0.3+72,440,26);hx.fillStyle='#7CFFB2';hx.fillRect(LW/2-216,LH*0.3+76,432*clamp(p.getUp,0,1),18);
       T(left.toFixed(1)+' s para el DNF',LW/2,LH*0.3+124,22,left<2?'#ff4060':'#ffb03b');}
 
@@ -2415,9 +2453,9 @@ function frame(now){const rawDt=Math.max(0.0001,(now-last)/1000);const dt=Math.m
   if(qMode==='auto'&&(state==='race'||state==='title')){fpsT+=rawDt;
     if(fpsT>2.5&&fpsAvg<42&&qLevel>0){qLevel--;fpsT=0;applyQuality();msg('CALIDAD AUTOMÁTICA: '+QN[qLevel],'#8ff',13);}
     else if(fpsT>5&&fpsAvg>58&&qLevel<2&&!qUpDone){qLevel++;qUpDone=true;fpsT=0;applyQuality();}
-    else if(fpsT>5)fpsT=0;}update(dt);render(dt);for(const k in pressed)pressed[k]=false;requestAnimationFrame(frame);}
+    else if(fpsT>5)fpsT=0;}pollGamepad(dt);touchVis();update(dt);render(dt);for(const k in pressed)pressed[k]=false;requestAnimationFrame(frame);}
 applyQuality();goTitle();if(HASH.go==='1'){try{history.replaceState(null,'',location.pathname+location.search+'#pista='+TRACK_ID);}catch(e){}startEvent();}requestAnimationFrame(frame);
-window.__tick=(dt,n)=>{for(let i=0;i<n;i++){update(dt);for(const k in pressed)pressed[k]=false;}};
+window.__tick=(dt,n)=>{for(let i=0;i<n;i++){pollGamepad(dt);touchVis();update(dt);for(const k in pressed)pressed[k]=false;}};
 window.__g={TR,get state(){return state;},get player(){return player;},get rivals(){return rivals;},get rank(){return rank;},get EVT(){return EVT;},get lastRes(){return lastRes;},
   evalPlan,bestPlan,stepRider,newRider,keys,pressed,startEvent,setupRace,setState(s){state=s;},startTutorial,get TUT(){return TUT;},info(){return{calls:renderer.info.render.calls,tri:renderer.info.render.triangles,geo:renderer.info.memory.geometries};},setAssist(a){assist=a;},crash(r,c,o){EV.crash(r,c,o);},setCat(i){catIdx=i;},get bbox(){return bbox;},setFmt(f){wcFmt=f;},get EVT(){return EVT;},get gateT(){return gateT;},addPodium};
 })();

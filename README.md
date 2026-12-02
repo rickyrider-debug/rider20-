@@ -35,6 +35,23 @@ Videojuego de **BMX Racing** para el navegador, hecho con **Three.js**. Corres c
 | **− / +** | Campo de visión |
 | **ESC** | Pausa / volver |
 
+### Control de PlayStation o Xbox
+
+Conéctalo (cable o Bluetooth) y presiona cualquier botón: el juego lo detecta solo, cambia los nombres de los botones en pantalla y vibra al aterrizar y al caer.
+
+| Control | Xbox | PlayStation |
+|---|---|---|
+| Pedalear | RT | R2 |
+| Bajar el cuerpo / pump | LT (o LB) | L2 (o L1) |
+| Saltar / aceptar | A | ✕ |
+| Whip | X | □ |
+| Levantarte / volver | B | ○ |
+| Cámara | Y | △ |
+| Línea / moverse en menús | Stick izquierdo o cruceta | Stick izquierdo o cruceta |
+| Pausa | START | OPTIONS |
+
+En **celular o tablet** aparecen los botones táctiles en la pantalla. En la **computadora** no aparecen: se juega con teclado, mouse o control.
+
 ## Cómo está organizado
 
 ```
@@ -73,6 +90,7 @@ python3 tests/test_carreras.py         # varias carreras con piloto automático
 python3 tests/test_todas_las_pistas.py # las 12 pistas
 python3 tests/test_copa_del_mundo.py   # evento completo
 python3 tests/test_tutorial.py         # tutorial de 9 pasos
+python3 tests/test_control_y_tactil.py # control PS/Xbox simulado y botones táctiles en celular
 ```
 
 ## Publicar en Netlify
