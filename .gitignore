@@ -5,3 +5,4 @@ node_modules/
 .netlify/
 *.png
 referencias/
+!capturas/*.png
