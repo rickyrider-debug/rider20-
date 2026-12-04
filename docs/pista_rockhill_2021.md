@@ -42,7 +42,14 @@ Todo lo medido es **≈ estimado** a ojo desde el video; nada es plano oficial.
 | Curva 3 | nueva y enorme: peralte 36° ≈ | igual |
 | Recta final | rodillo · doble muy suave 1,2 · rodillo · casi step-up 1,0→1,3 · 2 rodillos · meta (454 m) | igual |
 
-## Estado
-- Hecho: video, subtítulos y cuadros (en `referencias/`, fuera de git); perfil de las otras 11 pistas comparado punto por punto (idénticas); ops `su/db/tb/bj` en el generador; Rock Hill (PRO) y Rock Hill AM corribles con el mismo trazado (rectas 107/85/100/105 m, meta 454 m); IA élite solo en estas dos pistas (prueba pop en el labio y planifica las crestas).
-- Medido con piloto automático: ganador ≈ 48 s; la IA pasa limpio el step-up de la recta 3, pero cae dentro del hueco del salto a la curva y pasa lento los rodillos hondos.
-- Siguiente: afilar el remate de los labios solo en las dos variantes de Rock Hill (sin cambiar alturas ni huecos); que el carril challenger cruce por debajo del salto a la curva; capturas sin menú de pausa.
+## Estado (publicado)
+- Rock Hill (PRO) y Rock Hill AM (amateur) se pueden correr, con el mismo trazado: rectas de 107, 85, 100 y 105 m y meta a 454 m. Las otras 11 pistas tienen el perfil idéntico al de antes, comparado punto por punto.
+- IA élite, solo en estas dos pistas:
+  - en cada salto simula pedalear, absorber entero o a medias, y tirar de la bici entero o a medias, y elige lo que aterriza más rápido;
+  - planifica también las crestas que la van a lanzar;
+  - hace pump en las bajadas aunque venga un salto.
+- Salto a la curva 2 del lado PRO: el carril challenger cruza en diagonal por el hueco, por debajo de la trayectoria del salto.
+- Medido con piloto automático: ganador ≈ 46-48 s.
+  - Pasa limpio el cuádruple, el step-up alto de la recta 3 y el salto a la curva.
+  - Sigue lento en los rodillos hondos de la recta 3: el rodillo de 0,7 m lanza al piloto a la subida del primer rodillo hondo, y a ~11 m/s ninguna técnica cae limpio con estas medidas estimadas.
+- Pendiente: que la IA resuelva los rodillos hondos (sin cambiar la pista) y, si hace falta, revisar contra más video las medidas de esa sección.

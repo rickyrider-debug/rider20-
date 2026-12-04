@@ -8,7 +8,7 @@ Videojuego de **BMX Racing** para el navegador, hecho con **Three.js**. Corres c
 
 ## Qué tiene el juego
 
-- **12 pistas** con escenario propio: Papendal, Sarrians, Sakarya, Santiago del Estero, Rock Hill, Pekín 2008, Londres 2012, Río 2016, Tokio 2020, París 2024 y dos R.Evolution. Están diseñadas según la Guía UCI de pistas BMX; los obstáculos son una interpretación.
+- **13 pistas** con escenario propio: Papendal, Sarrians, Sakarya, Santiago del Estero, Rock Hill (lado PRO) y Rock Hill AM (lado amateur), Pekín 2008, Londres 2012, Río 2016, Tokio 2020, París 2024 y dos R.Evolution. Están diseñadas según la Guía UCI de pistas BMX; los obstáculos son una interpretación. Rock Hill es la pista rehecha en 2021 (Mundial 2024), recreada desde el video del recorrido de la reapertura: ver `docs/pista_rockhill_2021.md` (medidas ≈ estimadas). En Rock Hill los rivales corren como élite: en cada salto prueban pedalear, absorber o tirar de la bici, y dosifican cuánto, para buscar el mejor tiempo.
 - **Competencia real:** formato oficial de la Copa del Mundo UCI (Ronda 1 → LCQ → eliminatorias → final de 8) o clásico de 3 motos. Categorías Élite, Sub-23 y Junior, masculina y femenina, con pilotos reales de las listas UCI.
 - **Rivales que te presionan y aprenden:** en todas las dificultades el grupo sale pegado hasta la primera curva, sin cerrarse de golpe en la puerta. En cada pista los rivales recuerdan tu línea, tu salida y los tramos donde pierdes velocidad, y con las carreras te leen mejor: anticipan tu línea y te atacan donde eres más lento. Si hay 2 o más pilotos del mismo país en la grilla, corren en equipo: se dan rebufo, uno tapa tu línea para cuidar al compañero que va adelante o te encierran entre los dos. La memoria se puede borrar en *Configuración*.
 - **Elección de carril:** desde las eliminatorias, el mejor clasificado elige primero.
@@ -93,7 +93,7 @@ netlify.toml  ← configuración de Netlify
 pip install playwright && playwright install chromium
 python3 tests/test_carga.py            # que cargue sin errores
 python3 tests/test_carreras.py         # varias carreras con piloto automático
-python3 tests/test_todas_las_pistas.py # las 12 pistas
+python3 tests/test_todas_las_pistas.py # las 13 pistas
 python3 tests/test_copa_del_mundo.py   # evento completo
 python3 tests/test_tutorial.py         # tutorial de 9 pasos
 python3 tests/test_pausa_al_salir.py   # pausa sola si cambias de pestaña en plena carrera

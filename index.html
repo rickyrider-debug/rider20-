@@ -176,8 +176,8 @@ function makeTR(){
   const rollers=(n,H,len)=>{RZ.push([cur-1,cur+n*len+1]);for(let i=0;i<n;i++){for(let k=1;k<=10;k++)P(cur+len*k/10,H*0.5*(1-Math.cos(2*Math.PI*k/10)));cur+=len;}};
   const stepUp=(H1,face,gap,H2,climb,top,back)=>{const lip=cur+face;gapAt(lip+0.9,lip+0.6+gap+climb*0.3,H1>=2.0);P(lip,H1);P(lip+0.6,H1*0.94);P(lip+0.6+gap,H1*0.55);P(lip+0.6+gap+climb,H2);P(lip+0.6+gap+climb+top,H2);cur=lip+0.6+gap+climb+top+back;P(cur,0);};
   const trans=(H,face)=>{P(cur+face*0.45,H*0.22);P(cur+face*0.75,H*0.58);};   // cara con transición: se empina al llegar al labio, como un salto real
-  let bjK=-1;const bermJump=(k,H,face,gap,land)=>{const lip=B[2*k+1]-land-gap-0.6;if(lip-face<cur)throw new Error('salto a la curva no cabe en recta '+(k+1));flatTo(lip-face);trans(H,face);
-    P(lip,H);P(lip+0.6,H*0.94);P(lip+1.4,0.1);P(lip+gap-0.2,0.1);P(lip+0.6+gap,H*0.8);cur=lip+0.6+gap+land;P(cur,0);bjK=k;};   // el hueco queda a ras del piso: por ahí pasa el carril challenger
+  let bjK=-1;const BJ=[];const bermJump=(k,H,face,gap,land)=>{const lip=B[2*k+1]-land-gap-0.6;if(lip-face<cur)throw new Error('salto a la curva no cabe en recta '+(k+1));flatTo(lip-face);trans(H,face);
+    P(lip,H);P(lip+0.6,H*0.94);P(lip+1.4,0.1);P(lip+gap-0.2,0.1);P(lip+0.6+gap,H*0.8);cur=lip+0.6+gap+land;P(cur,0);bjK=k;BJ.push([lip+1.4,lip+gap-0.2]);};   // el hueco queda a ras del piso: por ahí pasa el carril challenger
   const OB={GAP:()=>stepUp(2.4,5,7.0,3.0,1.5,6,8),TBL15:()=>table(2.2,5,15,6.5),BOX:()=>table(2.4,4.5,6,6),BIG:()=>dbl(2.5,5,6,3.8,7),D1:()=>dbl(2.0,4.5,4.4,3.4,6.5),D2:()=>dbl(1.7,4,3.5,2.8,4.5),D3:()=>dbl(1.8,4.2,3.4,3,5),T1:()=>table(1.4,4,6,4.5),T2:()=>table(2.0,4.5,3,7),SU:()=>stepUp(1.5,4,1.8,2.0,2.0,5,6)};
   CUR.prog.forEach((ops,k)=>{curK=k;if(k>0){const lead=k===1?20:k===2?15:8;flatTo(Math.max(cur,B[2*k]+lead-6));}
     for(const op of ops){if(typeof op==='string')OB[op]();else if(op[0]==='f')flat(op[1]);else if(op[0]==='to')flatTo(op[1]);else if(op[0]==='R')rollers(op[1],op[2],op[3]);else if(op[0]==='su'){trans(op[1],op[2]);stepUp(...op.slice(1));}else if(op[0]==='bj')bermJump(k,...op.slice(1));else if(op[0]==='db')dbl(...op.slice(1));else if(op[0]==='tb')table(...op.slice(1));}
@@ -213,7 +213,7 @@ function makeTR(){
   const bermFrac=s=>{for(let k=1;k<segs.length;k+=2){if(s>=B[k]&&s<B[k+1])return(s-B[k])/(B[k+1]-B[k]);}return -1;};
   const inGap=s=>{if(!CUR.grassGap)return false;for(const g of GAPS)if(s>=g[0]&&s<=g[1])return true;return false;};
   const inRoll=s=>{for(const z of RZ)if(s>=z[0]&&s<=z[1])return true;return false;};
-  return{B,END,N,H,X,Z,PS,DIR,BK,lips,segs,GAPS,RZ,inRoll,k:s=>samp(K,s),bermFrac,inGap,hw:s=>samp(HW,s),
+  return{B,END,N,H,X,Z,PS,DIR,BK,lips,segs,GAPS,RZ,BJ,inRoll,k:s=>samp(K,s),bermFrac,inGap,hw:s=>samp(HW,s),
     h:s=>samp(H,s),dh:s=>samp(D1,s),d2h:s=>D2[idx(s)],dir:s=>DIR[idx(s)],bank:s=>samp(BK,s),bmax:s=>BKM[idx(s)]||BMAX,psi:s=>samp(PS,s),x:s=>samp(X,s),z:s=>samp(Z,s),
     rise(s,u){const d=DIR[idx(s)];if(!d)return 0;const hw=samp(HW,s),q=hw-d*u;return Math.tan(samp(BK,s))*(0.55*q+0.225*q*q/(2*hw));},
     nextLip(s){for(const l of lips)if(l>s-0.3)return l;return null;},
@@ -293,8 +293,8 @@ function stepRider(r,c,dt,sim){
     if(pop||(k<0&&r.v>0&&r.v*r.v*-k>G*q2+(c.absorb?14:0))){
       r.vx=r.v*q2;r.vy=r.v*sl2*q2;
       r.absorbedTakeoff=!!c.absorb&&r.vy>0.3;
-      if(r.absorbedTakeoff)r.vy*=0.5;
-      if(want){r.vy+=lerp(2.6,1.2,clamp(r.vy/3,0,1));r.popCD=0.7;r.popBuf=0;}   // en plano es un bunny hop; en un labio empinado el tirón suma menos
+      if(r.absorbedTakeoff)r.vy*=c.absK||0.5;
+      if(want){r.vy+=lerp(2.6,1.2,clamp(r.vy/3,0,1))*(c.popK||1);r.popCD=0.7;r.popBuf=0;}   // en plano es un bunny hop; en un labio empinado el tirón suma menos
       r.air=true;r.airT=0;r.y+=0.01;r.ap=Math.atan(sl2);
       if(!sim){r.popT=0.2;r.whip=0;if(!r.isPlayer)r.styleWhip=r.vy>3.2&&Math.random()<0.35*(r.tech||0.9)?(Math.random()<0.5?-1:1):0;}
       if(!sim&&EV)EV.takeoff(r,want);
@@ -383,12 +383,13 @@ function stepCrash(r,dt){const c=r.cr;if(!c)return;c.t+=dt;const n=3,h=dt/n;for(
 function crashSettled(r){const c=r.cr;if(!c)return true;const q=c.p;return c.t>0.9&&q.h<0.02&&Math.hypot(q.vs,q.vu)<0.8&&!(q.rollT>0);}
 
 /* ---- predicción de saltos (IA y asistente para el jugador) ---- */
+const ELITE=!!CUR.alt;   // Rock Hill: la IA también prueba el pop en el labio, planifica las crestas que la van a lanzar y hace pump en las bajadas
 const SIMR=newRider({}),SC={pedal:false,absorb:false,steer:0,pop:false,sprint:false,brake:false};
 function evalPlan(r,lip,p,a,o){
   const t=SIMR;t.s=r.s;t.u=r.u;t.v=r.v;t.air=r.air;t.vx=r.vx;t.vy=r.vy;t.y=r.y;t.lv=0;t.lock=r.lock;t.popCD=0;t.crashT=0;t.P=r.P;t.F=r.F;t.st=r.st;t.leg=r.leg;t.grito=r.grito;t.simDone=null;
   const dt=1/60;
   for(let i=0;i<240;i++){
-    if(!t.air){const d=lip-t.s;SC.pedal=!!p&&d>1.4;SC.absorb=!!a&&d<1.3&&d>-0.6;SC.pop=!!o&&d<0.8&&d>-0.3;}else{SC.pedal=false;SC.absorb=false;SC.pop=false;}
+    if(!t.air){const d=lip-t.s;SC.pedal=!!p&&d>1.4;SC.absorb=!!a&&d<1.3&&d>-0.6||ELITE&&d>1.3&&TR.dh(t.s)<-0.035;SC.pop=!!o&&d<0.8&&d>-0.3;SC.absK=a===0.5?0.75:0.5;SC.popK=o||1;}else{SC.pedal=false;SC.absorb=false;SC.pop=false;}
     stepRider(t,SC,dt,true);
     if(t.simDone)break;
     if(!t.air&&t.s>lip+2){t.simDone={kind:'roll',vn:0,vt:t.v};break;}
@@ -398,8 +399,8 @@ function evalPlan(r,lip,p,a,o){
   let sc=d.vt*10;if(d.kind==='crash')sc-=1000;else if(d.kind==='hard')sc-=50;else if(d.kind==='case')sc-=40;else if(d.kind==='stall')sc-=500;
   return{sc,kind:d.kind,vn:d.vn};
 }
-const ELITE=!!CUR.alt;   // Rock Hill: la IA también prueba el pop en el labio y planifica las crestas que la van a lanzar
-function bestPlan(r,lip){let best=null;for(const p of [1,0])for(const a of [0,1])for(const o of ELITE?[0,1]:[0]){if(a&&o)continue;const e=evalPlan(r,lip,p,a,o);if(!best||e.sc>best.sc+0.01)best={p,a,o,sc:e.sc,kind:e.kind};}SC.pop=false;return best;}
+// élite: dosifica cuánto absorbe (a=0,5) o tira (o=0,5) para caer justo en la bajada
+function bestPlan(r,lip){let best=null;for(const p of [1,0])for(const a of ELITE?[0,0.5,1]:[0,1])for(const o of ELITE?[0,0.5,1]:[0]){if(a&&o)continue;const e=evalPlan(r,lip,p,a,o);if(!best||e.sc>best.sc+0.01)best={p,a,o,sc:e.sc,kind:e.kind};}SC.pop=false;SC.absK=SC.popK=0;return best;}
 
 /* ---- piloto automático / rivales ---- */
 /* ---- RIVALES QUE APRENDEN: guardan por pista tu línea (posición lateral) y tu velocidad cada 5 m, tu reacción en la puerta
@@ -425,7 +426,7 @@ function profCommit(dnf){if(!PRUN||EVT.tut||dnf)return;const R=PRUN,k=PROF.n<3?0
 function aiLip(r){const l=TR.nextLip(r.s),v2=Math.max(r.v,4)*Math.max(r.v,4),end=l==null?r.s+16:Math.min(l,r.s+16);
   for(let s=Math.max(r.s-0.3,25);s<end;s+=0.25)if(TR.dh(s)>=0&&TR.dh(s+0.25)<0&&-TR.d2h(s)*v2>G*0.95)return s;return l;}
 function aiCtl(r,dt,ctx){
-  const c=r.ctl;c.pedal=false;c.absorb=false;c.pop=false;c.sprint=false;c.brake=false;c.steer=0;
+  const c=r.ctl;c.pedal=false;c.absorb=false;c.pop=false;c.absK=c.popK=0;c.sprint=false;c.brake=false;c.steer=0;
   if(r.crashT>0)return c;
   if(r.finishT!=null&&!r.isPlayer){c.brake=r.v>6;return c;}
   const hab=r.habit;
@@ -439,7 +440,7 @@ function aiCtl(r,dt,ctx){
         if(r.mistake)r.plan={p:1,a:0};
         if(r.impulsive)r.plan={p:1,a:0};
       }
-      c.pedal=!!r.plan.p&&dl>1.4;c.absorb=!!r.plan.a&&dl<1.3;c.pop=!!r.plan.o&&dl<0.8&&dl>-0.3;
+      c.pedal=!!r.plan.p&&dl>1.4;c.absorb=!!r.plan.a&&dl<1.3||ELITE&&dl>1.3&&TR.dh(r.s)<-0.035&&!r.tired;   // élite: pump en cada bajada aunque venga un saltoc.pop=!!r.plan.o&&dl<0.8&&dl>-0.3;c.absK=r.plan.a===0.5?0.75:0;c.popK=r.plan.o||0;
       if(c.pedal&&r.s>25&&Math.abs(TR.dh(r.s))>0.12&&r.v>7)c.pedal=false;   // en la cara/bajada no se pedalea
       if(r.v<4){c.pedal=true;c.absorb=false;}
       if(r.hes&&dl>2.5&&dl<7){c.brake=true;c.pedal=false;}
@@ -906,9 +907,12 @@ function ribbon(rows,nc,colFn){ // rows: [{s,u0,u1,y}] → malla de tierra
   surf(0.6,-side*1.5,TR.h(0)+5.3,sp.position);sp.rotation.y=-TR.psi(0.6);trackGroup.add(sp);
   if(CUR.alt){const keep=CUR.prog;let T2=null;CUR.prog=CUR.alt;try{T2=makeTR();}catch(e){}CUR.prog=keep;if(!T2)return;
     // la otra línea (pro o amateur) corre al costado de las rectas 1 a 3, separada por 1 m de césped; se une a la pista en los extremos
-    [[0,side,26],[1,-side,4],[2,-side,4]].forEach(([k,sd,a0])=>{const a=TR.B[2*k]+a0,b=TR.B[2*k+1]-4,rows=[];
+    [[0,side,26],[1,-side,4],[2,-side,4]].forEach(([k,sd,a0])=>{const a=TR.B[2*k]+a0,b=k===1&&TR.BJ.length?(TR.BJ[0][0]+TR.BJ[0][1])/2:TR.B[2*k+1]-4,rows=[];
       for(let sv=a;sv<=b;sv+=0.5){const join=Math.min(sstep((sv-a)/8),sstep((b-sv)/8)),inner=TR.hw(sv)+0.1+1.0*join;
         rows.push({s:sv,u0:sd*inner,u1:sd*(inner+5*join+0.01),y:TR.h(sv)*(1-join)+T2.h(sv)*join,hb:-1});}
+      if(k===1&&TR.BJ.length){const [g0,g1]=TR.BJ[0];rows.length=0;   // el carril challenger cruza por el hueco del salto a la curva, de un lado al otro, por debajo de los PRO
+        for(let sv=a;sv<=g1;sv+=0.25){const join=sstep((sv-a)/8),x=clamp((sv-g0)/(g1-g0),0,1),c=sd*(TR.hw(sv)+0.1+1.0*join+2.5*join)*(1-2*x),w=2.5*join+0.01;
+          rows.push({s:sv,u0:c-w,u1:c+w,y:x>0?TR.h(sv)+0.03:lerp(TR.h(sv)*(1-join)+T2.h(sv)*join,0.13,sstep((sv-g0+6)/6)),hb:-1});}}
       ribbon(rows,9,colF);});
     const s3=new THREE.Mesh(new THREE.PlaneGeometry(4,0.7),new THREE.MeshBasicMaterial({map:textTex(TRACK_ID==='rockhill'?'AMATEUR':'PRO','#1f2a44','#ffd21a',512,80),side:THREE.DoubleSide}));
     const sa=TR.B[2]+10;surf(sa,-side*(TR.hw(sa)+4.5),2.2,s3.position);s3.rotation.y=-TR.psi(sa);trackGroup.add(s3);return;}
@@ -2554,7 +2558,7 @@ function drawTitle(){
   for(let k=0;k<14;k++){const ph=(time*0.35+k*0.137)%1,y=LH*(0.15+((k*0.53)%0.8)),x=-200+ph*(LW+400);hx.strokeStyle=`rgba(255,${180+(k%3)*30},${60+(k%4)*50},${0.25*Math.sin(ph*Math.PI)})`;hx.lineWidth=2;hx.beginPath();hx.moveTo(x,y);hx.lineTo(x+140,y-18);hx.stroke();}
   const bob=Math.sin(time*2)*3;
   T('BMX RACING',LW/2,LH*0.1+bob,66,'#fff');T(arcade?'SUPERCROSS · MUNDO LOW-POLY':'SUPERCROSS EN PRIMERA PERSONA',LW/2,LH*0.1+48,18,`hsl(${45+Math.sin(time)*10},100%,58%)`);
-  T('TU NIVEL '+Math.round(myLvl)+' · ECUADOR #20 · '+CAT().n+' · '+Object.values(ROSTER).reduce((a,l)=>a+l.length,0)+' pilotos reales · 12 pistas',LW/2,LH*0.1+74,12,'#ddd');
+  T('TU NIVEL '+Math.round(myLvl)+' · ECUADOR #20 · '+CAT().n+' · '+Object.values(ROSTER).reduce((a,l)=>a+l.length,0)+' pilotos reales · 13 pistas',LW/2,LH*0.1+74,12,'#ddd');
   const n=MENU.length,w=Math.min(200,(LW-40)/n),x0=LW/2-w*n/2,y=LH*0.27,h=140;
   MENU.forEach((m,i)=>{const sel=i===menuSel,lock=m.id==='olympics'&&!olyUnlocked();cardAnim[i]=lerp(cardAnim[i],sel?1:0,0.18);const a=cardAnim[i];
     const x=x0+i*w,cx=x+w/2,yy=y-a*10,hh=h+a*14;
