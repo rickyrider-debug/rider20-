@@ -513,6 +513,7 @@ const KM={ArrowUp:'pedal',KeyW:'pedal',ArrowDown:'down',KeyS:'down',ArrowLeft:'l
 addEventListener('keydown',e=>{const k=KM[e.code];AU.unlock();if(!k)return;e.preventDefault();if(!keys[k])pressed[k]=true;keys[k]=true;});
 addEventListener('keyup',e=>{const k=KM[e.code];if(!k)return;keys[k]=false;});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false;});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='race')pressed.pause=true;});// al volver a la pestaña la carrera espera en pausa
 const consume=k=>{if(pressed[k]){pressed[k]=false;return true;}return false;};
 let ptrClick=null,ptrPos=null;
 // botones de pantalla: cada pantalla registra sus zonas al dibujarse; el mouse (o el dedo) las usa como un teclado táctil
