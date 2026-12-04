@@ -94,6 +94,7 @@ python3 tests/test_carreras.py         # varias carreras con piloto automático
 python3 tests/test_todas_las_pistas.py # las 12 pistas
 python3 tests/test_copa_del_mundo.py   # evento completo
 python3 tests/test_tutorial.py         # tutorial de 9 pasos
+python3 tests/test_pausa_al_salir.py   # pausa sola si cambias de pestaña en plena carrera
 python3 tests/test_control_y_tactil.py # control PS/Xbox simulado y botones táctiles en celular
 ```
 
