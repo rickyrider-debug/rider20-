@@ -38,23 +38,6 @@ Videojuego de **BMX Racing** para el navegador, hecho con **Three.js**. Corres c
 
 ### Control de PlayStation o Xbox
 
-Conéctalo (cable o Bluetooth) y presiona cualquier botón: el juego lo detecta solo, cambia los nombres de los botones en pantalla y vibra al aterrizar y al caer.
-
-| Control | Xbox | PlayStation |
-|---|---|---|
-| Pedalear | RT | R2 |
-| Bajar el cuerpo / pump | LT (o LB) | L2 (o L1) |
-| Saltar / aceptar | A | ✕ |
-| Whip | X | □ |
-| Levantarte / volver | B | ○ |
-| Cámara | Y | △ |
-| Línea / moverse en menús | Stick izquierdo o cruceta | Stick izquierdo o cruceta |
-| Pausa | START | OPTIONS |
-
-En **celular o tablet** aparecen los botones táctiles en la pantalla. En la **computadora** no aparecen: se juega con teclado, mouse o control.
-
-### Control de PlayStation o Xbox
-
 Conéctalo por cable o Bluetooth y presiona cualquier botón: el juego lo detecta solo (con vibración) y los textos de ayuda cambian a los botones de tu control.
 
 | Xbox | PlayStation | Acción |

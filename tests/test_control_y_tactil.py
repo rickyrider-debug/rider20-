@@ -22,16 +22,16 @@ async def main():
     print('PC+control:',r)
     # carrera con el control: RT pedalea, A salta
     r=await pg.evaluate("""(()=>{const g=__g;window.__auto=false;g.startEvent();__tick(1/60,40);__press(0,true);__tick(1/60,2);__press(0,false);
-      let n=0;__press(7,true);while(g.state==='gate'&&n<1500){window.__pollFrame&&0;__tick(1/60,1);n++;}
+      let n=0;while(g.state==='gate'&&n<1500){__tick(1/60,1);n++;}__press(7,true);   // RT recién cuando cae la puerta (si empujas antes, te caes contra la puerta)
       const P=g.player;const v0=P.v;for(let i=0;i<120;i++)__tick(1/60,1);const ped=g.keys.pedal;const v1=P.v;
       let air=false;for(let i=0;i<200&&!air;i++){__press(0,i%20<2);__tick(1/60,1);air=P.air;}
       __press(7,false);__tick(1/60,2);
       return 'estado '+g.state+' · RT pedalea: '+ped+' · vel '+v0.toFixed(1)+'→'+v1.toFixed(1)+' m/s · A salta: '+air+' · vibraciones: '+(window.__rumbles||0);})()""")
     print('Carrera:',r,errs[:2]);await pg.close()
     # 2) celular: botones táctiles visibles en carrera
-    ctx=await b.new_context(viewport={'width':390,'height':844},is_mobile=True,has_touch=True,device_scale_factor=2)
+    ctx=await b.new_context(viewport={'width':844,'height':390},is_mobile=True,has_touch=True,device_scale_factor=2)   # horizontal: en vertical el juego pide girar el celular
     pg=await ctx.new_page();await pg.goto(GAME_URL);await pg.wait_for_timeout(1500)
-    r=await pg.evaluate("""(()=>{const g=__g;const m=document.getElementById('touch').style.display;g.startEvent();__tick(1/60,40);g.pressed.enter=true;__tick(1/60,2);
+    r=await pg.evaluate("""(()=>{const g=__g;const m=document.getElementById('touch').style.display;g.startEvent();__tick(1/60,40);g.pressed.enter=true;__tick(1/60,2);let n=0;while(g.state==='gate'&&n<1500){__tick(1/60,1);n++;}__tick(1/60,5);
       return 'menú: '+(m==='block'?'visibles':'ocultos')+' · carrera: '+(document.getElementById('touch').style.display==='block'?'visibles':'ocultos');})()""")
     print('Celular (táctiles):',r);await b.close()
 asyncio.run(main())
