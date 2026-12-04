@@ -64,19 +64,15 @@ Object.assign(TRACKS,{
     day:{top:0x4a7ad0,hor:0xffd8a8,bot:0x7a6040,sun:[-0.6,0.25,-0.3],sunC:0xffc890,hemiS:0xffe0c0,hemiG:0x6a4a30,hemiI:0.8,dirC:0xffd0a0,dirI:0.95,fog:[130,650],night:false},
     banners:[['SANTIAGO DEL ESTERO','#74b8f0','#fff'],['ARGENTINA','#fff','#74b8f0'],['UCI BMX WORLD CUP','#111','#ffd21a']],
     prog:[[['to',30],'D1',['f',4],['R',3,0.75,10],['f',3],'T1'],[['f',6],'D3',['f',4],'D2',['f',4],['R',1,0.6,8]],[['f',6],'SU',['f',4],'T2'],[['f',6],['R',4,0.65,6.5]]]},
-  rockhill:{mode:'worlds',date:'Mundial 2024 · pista 2021',name:'ROCK HILL',venue:'Novant Health BMX Supercross · Rock Hill, EE. UU.',R:10,bank:26,banks:[31,28,36],start:RAMP8,straights:[120,85,75,70],fin:411,dirt:0xa86a40,
+  rockhill:{mode:'worlds',date:'Mundial 2024 · pista 2021',name:'ROCK HILL',venue:'Novant Health BMX Supercross · Rock Hill, EE. UU.',R:10,bank:26,banks:[31,28,36],start:RAMP8,straights:[107,85,100,105],fin:451,dirt:0xa86a40,
     info:'Rehecha en 2021: lado PRO con cuádruple step-up/step-down a la curva 1, rodillos muy hondos en la recta 3 y una última curva nueva y enorme. Al lado corre el lado amateur. Mundiales de 2017 y 2024.',scen:{flag:'USA',watertower:true,trees:'round',forest:true},
     day:{top:0x3a84dc,hor:0xd8eaf8,bot:0x5a6a3a,sun:[0.6,0.5,0.2],sunC:0xfff0d0,hemiS:0xe8f2ff,hemiG:0x6a4a30,hemiI:0.85,dirC:0xffffff,dirI:1.0,fog:[130,650],night:false},
     banners:[['ROCK HILL','#1a2a6a','#fff'],['SOUTH CAROLINA','#d81e2a','#fff'],['UCI BMX WORLD CUP','#111','#ffd21a']],
     // lado PRO 2021 (docs/pista_rockhill_2021.md; medidas ≈ estimadas del video del recorrido de la reapertura)
-    prog:[[['to',30],'D1',['f',4],['R',2,0.55,6],['f',20],['su',2.1,4.5,3.0,2.5,1.5,4,8]],
-      [['f',4],['su',1.6,4,3.2,1.9,1.5,3,5],['f',3],'D3',['f',4],'T1'],
+    prog:[[['to',30],'D1',['f',4],['R',2,0.55,6],['f',14],['su',2.1,4.5,3.0,2.5,1.5,4,8]],
+      [['f',4],['su',1.6,4,3.2,1.9,1.5,3,5],['f',3],'D3',['bj',1.8,4.5,4.5,4]],
       [['f',4],['su',1.7,4.5,2.5,2.6,1.8,4,5],['f',2],['R',1,0.7,7],['R',5,1.2,5],['f',4],'SU'],
-      [['f',4],['R',1,0.6,7],['db',1.2,4,2.5,2.5,4],['R',1,0.6,7],['su',1.0,3.5,1.5,1.3,1.5,3,4],['R',2,0.6,7]]],
-    // lado amateur (decorado al costado): [recta, lado, desde, hasta (m desde el inicio de la recta), obstáculos]
-    amat:[[0,1,26,84,[['f',4],['tb',1.4,4,5,4],['f',5],['R',1,0.5,6]]],
-      [1,-1,6,80,[['f',8],['tb',1.9,4.5,4,6],['R',1,0.5,5],['f',2],['db',1.8,4.2,3.4,3,5],['f',4],['su',1.5,4,2.5,2.2,2,8,4]]],
-      [2,-1,6,66,[['f',6],['su',1.8,4.5,2.5,2.8,2,4,6],['f',3],['db',1.7,4,3.2,3,5],['f',2],['db',1.3,3.5,2.5,2.5,4]]]]},
+      [['f',4],['R',1,0.6,6],['db',1.2,3.5,2.3,2.3,3.5],['R',1,0.6,6],['su',1.0,3,1.5,1.3,1.5,2.5,3.5],['R',2,0.6,6]]]},
 // ---- Red Bull R.Evolution · Mellowpark, Berlín ----
   revo2012:{mode:'redbull',date:'24 de agosto de 2012',alwaysNight:true,name:'R.EVOLUTION 2012',venue:'Mellowpark · Berlín, Alemania',R:10,bank:26,start:RAMP10,straights:[115,85,75,70],fin:405,dirt:0x9a7048,heat:8,
     info:'Torre de salida de 10 m (unos 60 km/h), caja ampliada, sección de lomas y un gran salto final antes de la meta.',scen:{flag:'GER',coliseum:true,tvtower:true,trees:'round',forest:true,mellow:true},
@@ -89,7 +85,16 @@ Object.assign(TRACKS,{
     banners:[['R.EVOLUTION','#1e2a5a','#ffd21a'],['BERLIN WALL','#c8102e','#fff'],['MELLOWPARK','#1e2a5a','#fff']],
     prog:[[['to',31],'GAP',['f',5],'TBL15'],[['f',6],'SU',['f',4],['R',4,0.7,6.5],['f',4],'BOX'],[['f',6],'D2',['f',4],'T1',['f',4]],[['f',6],['R',2,0.6,7]]]}
 });
-const TRACK_ORDER=['papendal','sarrians','sakarya','santiago','rockhill','beijing','london','rio','tokyo','paris','revo2012','revo2013'];
+// Rock Hill lado AMATEUR (≈ estimado del mismo video): misma sede, curvas, cuádruple, step-up a la última curva y recta final;
+// cambian las líneas de las rectas 1, 2 y 3. Cada variante dibuja la otra línea al costado (alt).
+TRACKS.rockhillam=Object.assign({},TRACKS.rockhill,{name:'ROCK HILL AM',date:'Mundial 2024 · pista 2021 · lado amateur',
+  info:'El lado amateur de la pista de 2021: tabletop nuevo, tabletop de labio alto, doble redondeada y step-ups largos. Comparte con el lado PRO el cuádruple, la última curva y la recta final.',
+  prog:[[['to',30],['tb',1.4,4,5,4],['f',5],['R',1,0.5,6],['to',80],['su',2.1,4.5,3.0,2.5,1.5,4,8]],
+    [['f',4],['tb',1.9,4.5,4,5],['R',1,0.5,5],['f',2],['db',1.8,4.2,3.4,3,5],['f',3],['su',1.5,4,2.5,2.2,2,6,4]],
+    [['f',4],['su',1.8,4.5,2.5,2.8,2,4,6],['f',3],['db',1.7,4,3.2,3,5],['f',2],['db',1.3,3.5,2.5,2.5,4],['f',4],'SU'],
+    TRACKS.rockhill.prog[3]],alt:TRACKS.rockhill.prog});
+TRACKS.rockhill.alt=TRACKS.rockhillam.prog;
+const TRACK_ORDER=['papendal','sarrians','sakarya','santiago','rockhill','rockhillam','beijing','london','rio','tokyo','paris','revo2012','revo2013'];
 const MODES={worlds:'CAMPEONATO DEL MUNDO',olympics:'OLIMPIADAS',redbull:'RED BULL R.EVOLUTION'};
 const podiums=()=>+store.get('bmx_podiums',0)||0;
 const olyUnlocked=()=>podiums()>=5;
@@ -106,7 +111,7 @@ let TRACK_ID=TRACKS[HASH.pista]?HASH.pista:TRACKS[store.get('bmx_track','papenda
 if(TRACKS[TRACK_ID].mode==='olympics'&&!olyUnlocked())TRACK_ID='papendal';
 const CUR=TRACKS[TRACK_ID];
 // en los saltos grandes de la sección pro, algunas pistas tienen césped en el hueco (si te quedas corto, caes en el pasto)
-const GRASS_GAP={papendal:true,sarrians:true,sakarya:true,rockhill:true,paris:true,santiago:false,tokyo:false,london:false,rio:false,beijing:false,revo2012:false,revo2013:false};
+const GRASS_GAP={papendal:true,sarrians:true,sakarya:true,rockhill:true,rockhillam:true,paris:true,santiago:false,tokyo:false,london:false,rio:false,beijing:false,revo2012:false,revo2013:false};
 CUR.grassGap=!!GRASS_GAP[TRACK_ID];
 
 /* ============================ FÍSICA Y PISTA ============================ */
@@ -131,10 +136,13 @@ function makeTR(){
   const table=(H,face,top,back)=>{P(cur+face,H);P(cur+face+top,H);cur+=face+top+back;P(cur,0);};
   const rollers=(n,H,len)=>{RZ.push([cur-1,cur+n*len+1]);for(let i=0;i<n;i++){for(let k=1;k<=10;k++)P(cur+len*k/10,H*0.5*(1-Math.cos(2*Math.PI*k/10)));cur+=len;}};
   const stepUp=(H1,face,gap,H2,climb,top,back)=>{const lip=cur+face;gapAt(lip+0.9,lip+0.6+gap+climb*0.3,H1>=2.0);P(lip,H1);P(lip+0.6,H1*0.94);P(lip+0.6+gap,H1*0.55);P(lip+0.6+gap+climb,H2);P(lip+0.6+gap+climb+top,H2);cur=lip+0.6+gap+climb+top+back;P(cur,0);};
+  const trans=(H,face)=>{P(cur+face*0.45,H*0.22);P(cur+face*0.75,H*0.58);};   // cara con transición: se empina al llegar al labio, como un salto real
+  let bjK=-1;const bermJump=(k,H,face,gap,land)=>{const lip=B[2*k+1]-land-gap-0.6;if(lip-face<cur)throw new Error('salto a la curva no cabe en recta '+(k+1));flatTo(lip-face);trans(H,face);
+    P(lip,H);P(lip+0.6,H*0.94);P(lip+1.4,0.1);P(lip+gap-0.2,0.1);P(lip+0.6+gap,H*0.8);cur=lip+0.6+gap+land;P(cur,0);bjK=k;};   // el hueco queda a ras del piso: por ahí pasa el carril challenger
   const OB={GAP:()=>stepUp(2.4,5,7.0,3.0,1.5,6,8),TBL15:()=>table(2.2,5,15,6.5),BOX:()=>table(2.4,4.5,6,6),BIG:()=>dbl(2.5,5,6,3.8,7),D1:()=>dbl(2.0,4.5,4.4,3.4,6.5),D2:()=>dbl(1.7,4,3.5,2.8,4.5),D3:()=>dbl(1.8,4.2,3.4,3,5),T1:()=>table(1.4,4,6,4.5),T2:()=>table(2.0,4.5,3,7),SU:()=>stepUp(1.5,4,1.8,2.0,2.0,5,6)};
   CUR.prog.forEach((ops,k)=>{curK=k;if(k>0){const lead=k===1?20:k===2?15:8;flatTo(Math.max(cur,B[2*k]+lead-6));}
-    for(const op of ops){if(typeof op==='string')OB[op]();else if(op[0]==='f')flat(op[1]);else if(op[0]==='to')flatTo(op[1]);else if(op[0]==='R')rollers(op[1],op[2],op[3]);else if(op[0]==='su')stepUp(...op.slice(1));else if(op[0]==='db')dbl(...op.slice(1));else if(op[0]==='tb')table(...op.slice(1));}
-    if(k<3){if(B[2*k+1]-cur<5)throw new Error('obstáculo muy cerca del peralte en recta '+(k+1));flatTo(B[2*k+1]);flatTo(B[2*k+2]);}
+    for(const op of ops){if(typeof op==='string')OB[op]();else if(op[0]==='f')flat(op[1]);else if(op[0]==='to')flatTo(op[1]);else if(op[0]==='R')rollers(op[1],op[2],op[3]);else if(op[0]==='su'){trans(op[1],op[2]);stepUp(...op.slice(1));}else if(op[0]==='bj')bermJump(k,...op.slice(1));else if(op[0]==='db')dbl(...op.slice(1));else if(op[0]==='tb')table(...op.slice(1));}
+    if(k<3){if(bjK!==k&&B[2*k+1]-cur<5)throw new Error('obstáculo muy cerca del peralte en recta '+(k+1));flatTo(B[2*k+1]);flatTo(B[2*k+2]);}
     else{if(FIN-cur<12)throw new Error('obstáculo sobre la meta');flatTo(END);}});
   const raw=new Float32Array(N);let j=0;
   for(let i=0;i<N;i++){const s=i*DS;while(j<pts.length-2&&pts[j+1][0]<=s)j++;const a=pts[j],b=pts[j+1];const t=b[0]>a[0]?clamp((s-a[0])/(b[0]-a[0]),0,1):0;raw[i]=a[1]+(b[1]-a[1])*t;}
@@ -337,11 +345,11 @@ function crashSettled(r){const c=r.cr;if(!c)return true;const q=c.p;return c.t>0
 
 /* ---- predicción de saltos (IA y asistente para el jugador) ---- */
 const SIMR=newRider({}),SC={pedal:false,absorb:false,steer:0,pop:false,sprint:false,brake:false};
-function evalPlan(r,lip,p,a){
-  const t=SIMR;t.s=r.s;t.u=r.u;t.v=r.v;t.air=r.air;t.vx=r.vx;t.vy=r.vy;t.y=r.y;t.lv=0;t.lock=r.lock;t.popCD=1;t.crashT=0;t.P=r.P;t.F=r.F;t.st=r.st;t.leg=r.leg;t.grito=r.grito;t.simDone=null;
+function evalPlan(r,lip,p,a,o){
+  const t=SIMR;t.s=r.s;t.u=r.u;t.v=r.v;t.air=r.air;t.vx=r.vx;t.vy=r.vy;t.y=r.y;t.lv=0;t.lock=r.lock;t.popCD=0;t.crashT=0;t.P=r.P;t.F=r.F;t.st=r.st;t.leg=r.leg;t.grito=r.grito;t.simDone=null;
   const dt=1/60;
   for(let i=0;i<240;i++){
-    if(!t.air){const d=lip-t.s;SC.pedal=!!p&&d>1.4;SC.absorb=!!a&&d<1.3&&d>-0.6;}else{SC.pedal=false;SC.absorb=false;}
+    if(!t.air){const d=lip-t.s;SC.pedal=!!p&&d>1.4;SC.absorb=!!a&&d<1.3&&d>-0.6;SC.pop=!!o&&d<0.8&&d>-0.3;}else{SC.pedal=false;SC.absorb=false;SC.pop=false;}
     stepRider(t,SC,dt,true);
     if(t.simDone)break;
     if(!t.air&&t.s>lip+2){t.simDone={kind:'roll',vn:0,vt:t.v};break;}
@@ -351,7 +359,8 @@ function evalPlan(r,lip,p,a){
   let sc=d.vt*10;if(d.kind==='crash')sc-=1000;else if(d.kind==='hard')sc-=50;else if(d.kind==='case')sc-=40;else if(d.kind==='stall')sc-=500;
   return{sc,kind:d.kind,vn:d.vn};
 }
-function bestPlan(r,lip){let best=null;for(const p of [1,0])for(const a of [0,1]){const e=evalPlan(r,lip,p,a);if(!best||e.sc>best.sc+0.01)best={p,a,sc:e.sc,kind:e.kind};}return best;}
+const ELITE=!!CUR.alt;   // Rock Hill: la IA también prueba el pop en el labio y planifica las crestas que la van a lanzar
+function bestPlan(r,lip){let best=null;for(const p of [1,0])for(const a of [0,1])for(const o of ELITE?[0,1]:[0]){if(a&&o)continue;const e=evalPlan(r,lip,p,a,o);if(!best||e.sc>best.sc+0.01)best={p,a,o,sc:e.sc,kind:e.kind};}SC.pop=false;return best;}
 
 /* ---- piloto automático / rivales ---- */
 /* ---- RIVALES QUE APRENDEN: guardan por pista tu línea (posición lateral) y tu velocidad cada 5 m, tu reacción en la puerta
@@ -374,13 +383,15 @@ function profCommit(dnf){if(!PRUN||EVT.tut||dnf)return;const R=PRUN,k=PROF.n<3?0
     if(R.ac[b]){const a=R.av[b]/R.ac[b];PROF.av[b]=PROF.av[b]==null?a:lerp(PROF.av[b],a,k);}}
   if(stats.react!=null&&stats.react<1.2)PROF.react=PROF.react==null?stats.react:lerp(PROF.react,stats.react,0.3);
   PROF.n++;const r2=o=>o==null?null:Math.round(o*100)/100;store.set(PKEY,JSON.stringify({n:PROF.n,u:PROF.u.map(r2),v:PROF.v.map(r2),av:PROF.av.map(r2),react:r2(PROF.react)}));PRUN=null;}
+function aiLip(r){const l=TR.nextLip(r.s),v2=Math.max(r.v,4)*Math.max(r.v,4),end=l==null?r.s+16:Math.min(l,r.s+16);
+  for(let s=Math.max(r.s-0.3,25);s<end;s+=0.25)if(TR.dh(s)>=0&&TR.dh(s+0.25)<0&&-TR.d2h(s)*v2>G*0.95)return s;return l;}
 function aiCtl(r,dt,ctx){
   const c=r.ctl;c.pedal=false;c.absorb=false;c.pop=false;c.sprint=false;c.brake=false;c.steer=0;
   if(r.crashT>0)return c;
   if(r.finishT!=null&&!r.isPlayer){c.brake=r.v>6;return c;}
   const hab=r.habit;
   r.aiT-=dt;
-  const lip=TR.nextLip(r.s),dl=lip==null?1e9:lip-r.s;
+  const lip=ELITE?aiLip(r):TR.nextLip(r.s),dl=lip==null?1e9:lip-r.s;
   if(!r.air){
     if(dl<16&&dl>-0.3){
       if(r.aiT<=0||r.planLip!==lip){
@@ -389,7 +400,7 @@ function aiCtl(r,dt,ctx){
         if(r.mistake)r.plan={p:1,a:0};
         if(r.impulsive)r.plan={p:1,a:0};
       }
-      c.pedal=!!r.plan.p&&dl>1.4;c.absorb=!!r.plan.a&&dl<1.3;
+      c.pedal=!!r.plan.p&&dl>1.4;c.absorb=!!r.plan.a&&dl<1.3;c.pop=!!r.plan.o&&dl<0.8&&dl>-0.3;
       if(c.pedal&&r.s>25&&Math.abs(TR.dh(r.s))>0.12&&r.v>7)c.pedal=false;   // en la cara/bajada no se pedalea
       if(r.v<4){c.pedal=true;c.absorb=false;}
       if(r.hes&&dl>2.5&&dl<7){c.brake=true;c.pedal=false;}
@@ -854,6 +865,14 @@ function ribbon(rows,nc,colFn){ // rows: [{s,u0,u1,y}] → malla de tierra
   surf(0.6,side*11.1,6.6,sg.position);sg.rotation.y=-TR.psi(0.6);trackGroup.add(sg);
   const sp=new THREE.Mesh(new THREE.PlaneGeometry(6,0.8),new THREE.MeshBasicMaterial({map:textTex('PRO · 8 M','#0b2a1a','#7CFFB2',512,80),side:THREE.DoubleSide}));
   surf(0.6,-side*1.5,TR.h(0)+5.3,sp.position);sp.rotation.y=-TR.psi(0.6);trackGroup.add(sp);
+  if(CUR.alt){const keep=CUR.prog;let T2=null;CUR.prog=CUR.alt;try{T2=makeTR();}catch(e){}CUR.prog=keep;if(!T2)return;
+    // la otra línea (pro o amateur) corre al costado de las rectas 1 a 3, separada por 1 m de césped; se une a la pista en los extremos
+    [[0,side,26],[1,-side,4],[2,-side,4]].forEach(([k,sd,a0])=>{const a=TR.B[2*k]+a0,b=TR.B[2*k+1]-4,rows=[];
+      for(let sv=a;sv<=b;sv+=0.5){const join=Math.min(sstep((sv-a)/8),sstep((b-sv)/8)),inner=TR.hw(sv)+0.1+1.0*join;
+        rows.push({s:sv,u0:sd*inner,u1:sd*(inner+5*join+0.01),y:TR.h(sv)*(1-join)+T2.h(sv)*join,hb:-1});}
+      ribbon(rows,9,colF);});
+    const s3=new THREE.Mesh(new THREE.PlaneGeometry(4,0.7),new THREE.MeshBasicMaterial({map:textTex(TRACK_ID==='rockhill'?'AMATEUR':'PRO','#1f2a44','#ffd21a',512,80),side:THREE.DoubleSide}));
+    const sa=TR.B[2]+10;surf(sa,-side*(TR.hw(sa)+4.5),2.2,s3.position);s3.rotation.y=-TR.psi(sa);trackGroup.add(s3);return;}
   // recta 2 dividida: lado challenge (rollers que se pueden pasar sin saltar) separado 1 m del lado pro
   const a=TR.B[2]+6,b=TR.B[3]-8,sd=-side,rows2=[];
   for(let sv=a;sv<=b;sv+=0.5){const t=(sv-a)/(b-a),join=Math.min(sstep(t/0.18),sstep((1-t)/0.18));let y=0;if(t>0.2&&t<0.85){const q=((sv-a)%6)/6;y=0.55*0.5*(1-Math.cos(2*Math.PI*q));}
@@ -1830,7 +1849,7 @@ EV={
 /* ============================ LÓGICA DE CARRERA ============================ */
 function playerCtl(dt){
   const c=player.ctl,ctx={riders,raceT,player:null};
-  if(window.__auto){aiCtl(player,dt,ctx);c.sprint=false;{if(EVT.tut)c.absorb=c.absorb||keys.down;if(consume('pop'))player.popBuf=0.3;c.pop=(player.popBuf||0)>0;}if(EVT.tut){if(keys.left)c.steer=1;}return;}
+  if(window.__auto){aiCtl(player,dt,ctx);c.sprint=false;{if(EVT.tut)c.absorb=c.absorb||keys.down;if(consume('pop'))player.popBuf=0.3;c.pop=c.pop||(player.popBuf||0)>0;}if(EVT.tut){if(keys.left)c.steer=1;}return;}
   // la línea siempre es tuya: nadie te mueve hacia afuera antes de las curvas
   let aiPedal=false;
   if(assist===2&&!PRO()){aiCtl(player,dt,ctx);aiPedal=c.pedal;}
@@ -1932,7 +1951,8 @@ function raceUpdate(dt){
   if(hintT<=0){hintT=0.08;hint=null;cue=null;
     if((assist>0||EVT.tut)&&!p.air&&p.crashT<=0){const lip=TR.nextLip(p.s);
       if(lip!=null&&lip-p.s<18&&lip-p.s>0.1){const dl=lip-p.s,bp=bestPlan(p,lip),nop=evalPlan(p,lip,assist===2?1:0,0);
-        if(bp.a){hint={t:dl<2.2?'':'SALTO: prepárate para bajar el cuerpo',c:'#ffd27a'};cue={type:'down',dl,now:dl<1.6};}
+        if(bp.o){hint={t:dl<2.2?'':'SALTO: tira de la bici (E) justo en el labio',c:'#ffd27a'};cue={type:'up',dl,now:dl<1.6};}
+        else if(bp.a){hint={t:dl<2.2?'':'SALTO: prepárate para bajar el cuerpo',c:'#ffd27a'};cue={type:'down',dl,now:dl<1.6};}
         else if(bp.p&&(nop.kind==='case'||nop.kind==='crash'||nop.kind==='stall')){hint={t:'¡PEDALEA FUERTE! te vas a quedar corto',c:'#ff8f6b',warn:true};cue={type:'up',dl,now:true};}
         else hint={t:'✓ Velocidad justa: deja que la bici vuele',c:'#7CFFB2'};}
       else if(TR.dh(p.s)<-0.04&&p.s>25){hint={t:p.leg<25?'Piernas cansadas: salta (E) en la loma para recuperarte':'Mantén S en la bajada = pump (cansa las piernas)',c:p.leg<25?'#ffb03b':'#8ff'};cue={type:'pump',now:true};}

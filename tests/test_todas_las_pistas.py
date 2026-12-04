@@ -3,7 +3,7 @@ import pathlib
 GAME_URL=(pathlib.Path(__file__).resolve().parent.parent/'index.html').as_uri()
 import asyncio
 from playwright.async_api import async_playwright
-IDS=['papendal','sarrians','sakarya','santiago','rockhill','beijing','london','rio','tokyo','paris','revo2012','revo2013']
+IDS=['papendal','sarrians','sakarya','santiago','rockhill','rockhillam','beijing','london','rio','tokyo','paris','revo2012','revo2013']
 async def main():
   async with async_playwright() as p:
     b=await p.chromium.launch();pg=await b.new_page(viewport={'width':320,'height':180})
