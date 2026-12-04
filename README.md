@@ -17,6 +17,7 @@ Videojuego de **BMX Racing** para el navegador, hecho con **Three.js**. Corres c
 - **Técnica de BMX:** bombeo (pump), manual en los whoops, tirón en el labio, whip, aterrizaje empujando la bajada y peraltes con agarre.
 - **Caídas físicas:** bici y piloto salen volando por separado, y hay que recuperar el aliento.
 - **Cámaras:** casco (primera persona con lente GoPro), tercera persona y lateral, con movimiento según el terreno.
+- **Capturas:** imágenes de cómo se ve el juego en la carpeta `capturas/` (Rock Hill desde el partidor, el salto a la curva sobre el carril challenger, los rodillos hondos y la recta final).
 - **Repetición:** al terminar cada carrera, *▶ REPETICIÓN* (tecla R) la vuelve a pasar siguiendo a tu piloto; con ◄ ► eliges a quién ver, ESPACIO pausa, S cámara lenta y V cambia la cámara.
 - **Equipo realista:** uniforme de cada selección (colores de la bandera en el pecho y los puños, apellido y número en la espalda), cascos integrales de BMX con visera larga y la marca de cada piloto escrita, y pies que siguen a los pedales. Las bicis de unos 50 pilotos usan la marca confirmada en fuentes públicas 2024-2026 (Chase, Meybo, Inspyre, Commencal, Supercross, Daylight, Prophecy, Mongoose, Sunn…); solo el nombre escrito, sin logos.
 - **Ambiente:** público 3D que reacciona, banderas que flamean, polvo, nubes y reflejos.
