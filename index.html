@@ -103,11 +103,19 @@ Object.assign(TRACKS,{
     day:{top:0x4a7ad0,hor:0xffd8a8,bot:0x7a6040,sun:[-0.6,0.25,-0.3],sunC:0xffc890,hemiS:0xffe0c0,hemiG:0x6a4a30,hemiI:0.8,dirC:0xffd0a0,dirI:0.95,fog:[130,650],night:false},
     banners:[['SANTIAGO DEL ESTERO','#74b8f0','#fff'],['ARGENTINA','#fff','#74b8f0'],['UCI BMX WORLD CUP','#111','#ffd21a']],
     prog:[[['to',30],'D1',['f',4],['R',3,0.75,10],['f',3],'T1'],[['f',6],'D3',['f',4],'D2',['f',4],['R',1,0.6,8]],[['f',6],'SU',['f',4],'T2'],[['f',6],['R',4,0.65,6.5]]]},
-  rockhill:{mode:'worlds',date:'Mundial 2024',name:'ROCK HILL',venue:'Novant Health BMX Supercross · Rock Hill, EE. UU.',R:10,bank:26,start:RAMP8,straights:[120,85,75,70],fin:411,dirt:0xa86a40,
-    info:'Pista Supercross de Carolina del Sur: Copas del Mundo y Mundiales de 2017 y 2024.',scen:{flag:'USA',watertower:true,trees:'round',forest:true},
+  rockhill:{mode:'worlds',date:'Mundial 2024 · pista 2021',name:'ROCK HILL',venue:'Novant Health BMX Supercross · Rock Hill, EE. UU.',R:10,bank:26,banks:[31,28,36],start:RAMP8,straights:[120,85,75,70],fin:411,dirt:0xa86a40,
+    info:'Rehecha en 2021: lado PRO con cuádruple step-up/step-down a la curva 1, rodillos muy hondos en la recta 3 y una última curva nueva y enorme. Al lado corre el lado amateur. Mundiales de 2017 y 2024.',scen:{flag:'USA',watertower:true,trees:'round',forest:true},
     day:{top:0x3a84dc,hor:0xd8eaf8,bot:0x5a6a3a,sun:[0.6,0.5,0.2],sunC:0xfff0d0,hemiS:0xe8f2ff,hemiG:0x6a4a30,hemiI:0.85,dirC:0xffffff,dirI:1.0,fog:[130,650],night:false},
     banners:[['ROCK HILL','#1a2a6a','#fff'],['SOUTH CAROLINA','#d81e2a','#fff'],['UCI BMX WORLD CUP','#111','#ffd21a']],
-    prog:[[['to',30],'D1',['f',4],'T2',['f',4],['R',3,0.7,9]],[['f',6],'SU',['f',4],'D3',['f',4],['R',2,0.7,8]],[['f',6],'D2',['f',4],'T1',['f',4],['R',1,0.6,8]],[['f',6],['R',4,0.65,6.5]]]},
+    // lado PRO 2021 (docs/pista_rockhill_2021.md; medidas ≈ estimadas del video del recorrido de la reapertura)
+    prog:[[['to',30],'D1',['f',4],['R',2,0.55,6],['f',20],['su',2.1,4.5,3.0,2.5,1.5,4,8]],
+      [['f',4],['su',1.6,4,3.2,1.9,1.5,3,5],['f',3],'D3',['f',4],'T1'],
+      [['f',4],['su',1.7,4.5,2.5,2.6,1.8,4,5],['f',2],['R',1,0.7,7],['R',5,1.2,5],['f',4],'SU'],
+      [['f',4],['R',1,0.6,7],['db',1.2,4,2.5,2.5,4],['R',1,0.6,7],['su',1.0,3.5,1.5,1.3,1.5,3,4],['R',2,0.6,7]]],
+    // lado amateur (decorado al costado): [recta, lado, desde, hasta (m desde el inicio de la recta), obstáculos]
+    amat:[[0,1,26,84,[['f',4],['tb',1.4,4,5,4],['f',5],['R',1,0.5,6]]],
+      [1,-1,6,80,[['f',8],['tb',1.9,4.5,4,6],['R',1,0.5,5],['f',2],['db',1.8,4.2,3.4,3,5],['f',4],['su',1.5,4,2.5,2.2,2,8,4]]],
+      [2,-1,6,66,[['f',6],['su',1.8,4.5,2.5,2.8,2,4,6],['f',3],['db',1.7,4,3.2,3,5],['f',2],['db',1.3,3.5,2.5,2.5,4]]]]},
 // ---- Red Bull R.Evolution · Mellowpark, Berlín ----
   revo2012:{mode:'redbull',date:'24 de agosto de 2012',alwaysNight:true,name:'R.EVOLUTION 2012',venue:'Mellowpark · Berlín, Alemania',R:10,bank:26,start:RAMP10,straights:[115,85,75,70],fin:405,dirt:0x9a7048,heat:8,
     info:'Torre de salida de 10 m (unos 60 km/h), caja ampliada, sección de lomas y un gran salto final antes de la meta.',scen:{flag:'GER',coliseum:true,tvtower:true,trees:'round',forest:true,mellow:true},
@@ -164,7 +172,7 @@ function makeTR(){
   const stepUp=(H1,face,gap,H2,climb,top,back)=>{const lip=cur+face;gapAt(lip+0.9,lip+0.6+gap+climb*0.3,H1>=2.0);P(lip,H1);P(lip+0.6,H1*0.94);P(lip+0.6+gap,H1*0.55);P(lip+0.6+gap+climb,H2);P(lip+0.6+gap+climb+top,H2);cur=lip+0.6+gap+climb+top+back;P(cur,0);};
   const OB={GAP:()=>stepUp(2.4,5,7.0,3.0,1.5,6,8),TBL15:()=>table(2.2,5,15,6.5),BOX:()=>table(2.4,4.5,6,6),BIG:()=>dbl(2.5,5,6,3.8,7),D1:()=>dbl(2.0,4.5,4.4,3.4,6.5),D2:()=>dbl(1.7,4,3.5,2.8,4.5),D3:()=>dbl(1.8,4.2,3.4,3,5),T1:()=>table(1.4,4,6,4.5),T2:()=>table(2.0,4.5,3,7),SU:()=>stepUp(1.5,4,1.8,2.0,2.0,5,6)};
   CUR.prog.forEach((ops,k)=>{curK=k;if(k>0){const lead=k===1?20:k===2?15:8;flatTo(Math.max(cur,B[2*k]+lead-6));}
-    for(const op of ops){if(typeof op==='string')OB[op]();else if(op[0]==='f')flat(op[1]);else if(op[0]==='to')flatTo(op[1]);else if(op[0]==='R')rollers(op[1],op[2],op[3]);}
+    for(const op of ops){if(typeof op==='string')OB[op]();else if(op[0]==='f')flat(op[1]);else if(op[0]==='to')flatTo(op[1]);else if(op[0]==='R')rollers(op[1],op[2],op[3]);else if(op[0]==='su')stepUp(...op.slice(1));else if(op[0]==='db')dbl(...op.slice(1));else if(op[0]==='tb')table(...op.slice(1));}
     if(k<3){if(B[2*k+1]-cur<5)throw new Error('obstáculo muy cerca del peralte en recta '+(k+1));flatTo(B[2*k+1]);flatTo(B[2*k+2]);}
     else{if(FIN-cur<12)throw new Error('obstáculo sobre la meta');flatTo(END);}});
   const raw=new Float32Array(N);let j=0;
@@ -2646,7 +2654,7 @@ function frame(now){const rawDt=Math.max(0.0001,(now-last)/1000);const dt=Math.m
     else if(fpsT>5)fpsT=0;}pollGamepad(dt);touchVis();update(dt);render(dt);for(const k in pressed)pressed[k]=false;requestAnimationFrame(frame);}
 applyQuality();goTitle();if(HASH.go==='1'){try{history.replaceState(null,'',location.pathname+location.search+'#pista='+TRACK_ID);}catch(e){}startEvent();}requestAnimationFrame(frame);
 window.__tick=(dt,n)=>{for(let i=0;i<n;i++){pollGamepad(dt);touchVis();update(dt);for(const k in pressed)pressed[k]=false;}};
-window.__g={TR,get meshes(){return riderMeshes;},get replay(){return RP&&{sel:RP.sel,riders:REC.riders};},get state(){return state;},get player(){return player;},get rivals(){return rivals;},get rank(){return rank;},get EVT(){return EVT;},get lastRes(){return lastRes;},
+window.__g={TR,get FIN(){return FIN;},trackId:TRACK_ID,get meshes(){return riderMeshes;},get replay(){return RP&&{sel:RP.sel,riders:REC.riders};},get state(){return state;},get player(){return player;},get rivals(){return rivals;},get rank(){return rank;},get EVT(){return EVT;},get lastRes(){return lastRes;},
   evalPlan,bestPlan,stepRider,newRider,keys,pressed,startEvent,setupRace,setState(s){state=s;},startTutorial,get TUT(){return TUT;},info(){return{calls:renderer.info.render.calls,tri:renderer.info.render.triangles,geo:renderer.info.memory.geometries};},setAssist(a){assist=a;},crash(r,c,o){EV.crash(r,c,o);},setCat(i){catIdx=i;},get bbox(){return bbox;},setFmt(f){wcFmt=f;},get EVT(){return EVT;},get gateT(){return gateT;},addPodium};
 })();
 </script>
