@@ -1160,16 +1160,28 @@ const rain=(()=>{const n=900,g=new THREE.BufferGeometry(),p=new Float32Array(n*6
   const d=[];for(let i=0;i<n;i++)d.push([rnd(-30,30),rnd(0,25),rnd(-30,30)]);return{m,p,d,n};})();
 
 /* ---- corredores (rivales en 3D) ---- */
-/* ---- bicis reales (marca confirmada en fuentes públicas; colores aproximados) ---- */
-const BIKES={
-  'DAUDET':{brand:'CHASE',model:'ACT 1.2',frame:0x161616,acc:0xd81e2a},
-  'FIELDS':{brand:'CHASE',model:'',frame:0x161616,acc:0xd81e2a},
-  'ANDRÉ':{brand:'COMMENCAL',model:'',frame:0x9aa0a8,acc:0x161616},
-  'MAHIEU':{brand:'GT',model:'SPEED SERIES',frame:0x1c1c1c,acc:0xf2f2f2},
-  'KIMMANN':{brand:'MEYBO',model:'CARBONO',frame:0x202020,acc:0xff7a00},
-  'WHYTE':{brand:'SUPERCROSS',model:'',frame:0x1a1a1a,acc:0x2f7fe0},
-  'LARSEN':{brand:'SUPERCROSS',model:'',frame:0x1a1a1a,acc:0x2f7fe0}};
-const bikeFor=d=>BIKES[d.short]||null;
+/* ---- bicis reales: marca confirmada en fuentes públicas 2024-2026 (equipos de fábrica, bike checks, finales olímpicas);
+   colores aproximados de cada marca, solo el nombre escrito (sin logos). Los demás pilotos usan la bici asignada en roster.js ---- */
+const BRAND_COL={CHASE:[0x161616,0xd81e2a],MEYBO:[0x1a1a1a,0xff7a00],INSPYRE:[0x1b1b1f,0x22b8e6],COMMENCAL:[0x9aa0a8,0x161616],
+  SUPERCROSS:[0x1a1a1a,0x2f7fe0],DAYLIGHT:[0xe6e6e8,0x1a1a1a],PROPHECY:[0x111111,0xff4f9a],MONGOOSE:[0x111111,0xd81e2a],SUNN:[0x111111,0xffd21a],
+  RIFT:[0x1a1a1a,0x7ac943],SPEEDCO:[0x1a1a1a,0xd81e2a],STAYSTRONG:[0x111111,0xe63946],SSQUARED:[0x1a1a1a,0x5ec8f2],MARSHALL:[0x1a1a1a,0xc8a45a],
+  THRILL:[0xf2f2f2,0x111111],WIAWIS:[0x151515,0xe8e8e8],ORCA:[0x151515,0xff3c3c],HUFFY:[0x1a1a1a,0xd81e2a],RADIO:[0x111111,0x8fd14f],GW:[0x1a1a1a,0xffd21a]};
+const BIKE_REAL={   // nombre (sin tildes) → [marca, modelo si es público]
+  'JORIS DAUDET':['CHASE','ACT'],'IZAAC KENNEDY':['CHASE',''],'PAYTON RIDENOUR':['CHASE','ACT'],'ALEXIS PIECZANOWSKY':['CHASE',''],'EVAN OLIVIERA':['CHASE',''],
+  'JASON NOORDAM':['CHASE',''],'CONNOR FIELDS':['CHASE','ACT'],'PRISCILLA STEVAUX':['CHASE',''],
+  'SAYA SAKAKIBARA':['MEYBO',''],'JOSHUA JOLLY':['MEYBO',''],'ROSS CULLEN':['MEYBO',''],'MAGNUS DYHRE':['MEYBO',''],'FREIA CHALLIS':['MEYBO',''],'MANON VEENSTRA':['MEYBO',''],
+  'JEREMY RENCUREL':['INSPYRE',''],'MATHIS RAGOT RICHARD':['INSPYRE',''],'MICHAEL BIAS':['INSPYRE',''],'MATHIS JACQUET':['INSPYRE',''],'ZIAN LEMEE':['INSPYRE',''],
+  'CLEMENT ROCHERIEUX':['INSPYRE',''],'CEDRIC BUTTI':['INSPYRE',''],'MEREL SMULDERS':['INSPYRE',''],'SAE HATAKEYAMA':['INSPYRE',''],'MARK LUTHI':['INSPYRE',''],
+  'PIETRO BERTAGNOLI':['INSPYRE',''],'MEGAN WILLIAMS':['INSPYRE',''],'LUKAS CHAUDUN':['INSPYRE',''],'JULES KASPER':['INSPYRE',''],'ZOE CLAESSENS':['INSPYRE',''],
+  'SYLVAIN ANDRE':['COMMENCAL',''],'LAURA SMULDERS':['COMMENCAL',''],
+  'KYE WHYTE':['SUPERCROSS',''],'OLIVER MORAN':['SUPERCROSS',''],
+  'MOLLY SIMPSON':['DAYLIGHT','ARC'],'ALISE WILLOUGHBY':['DAYLIGHT','ARC'],'BETHANY SHRIEVER':['PROPHECY','SCUD EVO 3'],'BELLA MAY':['PROPHECY','SCUD EVO 3'],
+  'CAMERON WOOD':['MONGOOSE',''],'ARTHUR PILARD':['SUNN','ROYAL'],'EDDY CLERTE':['SUNN',''],'ROMAIN MAHIEU':['RIFT',''],'FEDERICO VILLEGAS':['RIFT',''],
+  'SPENCER COLE':['SPEEDCO',''],'MATEO CARMONA GARCIA':['STAYSTRONG',''],'JULIAN BIJSTERBOSCH':['STAYSTRONG',''],'CASPER PIPERS':['STAYSTRONG',''],
+  'LAUREN REYNOLDS':['SSQUARED',''],'THOMAS MATURANO':['MARSHALL',''],'AXELLE ETIENNE':['THRILL',''],'SIMON MARQUART':['WIAWIS',''],
+  'SABINA KOSARKOVA':['ORCA',''],'CARLY KANE':['HUFFY','']};
+const normName=n=>String(n||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase().replace(/\s+/g,' ').trim();
+function bikeFor(d){const b=BIKE_REAL[normName(d.name)];if(!b)return null;const c=BRAND_COL[b[0]]||[0x1a1a1a,0xd0d0d0];return{brand:b[0],model:b[1],frame:c[0],acc:c[1]};}
 const unitCyl=new THREE.CylinderGeometry(1,1,1,8);unitCyl.translate(0,0.5,0);
 const UP=new V3(0,1,0);
 function setLimb(m,a,b,r){tmpV2.subVectors(b,a);const L=tmpV2.length();m.position.copy(a);m.scale.set(r,L,r);m.quaternion.setFromUnitVectors(UP,tmpV2.multiplyScalar(1/(L||1)));}
@@ -1178,11 +1190,50 @@ const spokeGeo=(()=>{const p=[];for(let i=0;i<18;i++){const a=i/18*Math.PI*2,b=a
 const tireGeo=new THREE.TorusGeometry(0.235,0.034,10,30),rimGeo=new THREE.TorusGeometry(0.212,0.013,6,30);
 function myPlateTex(){return canvasTex(256,220,(x,w,h)=>{x.fillStyle='#f6f6f2';x.fillRect(0,0,w,h);x.fillStyle='#1c3a6e';x.fillRect(0,0,w,34);x.fillStyle='#fff';x.font='bold 20px Arial';x.textAlign='center';x.textBaseline='middle';x.fillText('ECUADOR',w/2,18);
   x.fillStyle='#111';x.font='900 150px Arial Black, Arial';x.fillText('20',w/2,h/2+18);});}
+/* ---- uniforme de selección y casco: inspirados en los equipos nacionales de las Copas del Mundo (colores de la bandera en el pecho y los puños),
+   sin logos de federaciones ni patrocinadores. Texturas cacheadas: se crean una vez por país / piloto ---- */
+const FLAG={FRA:[0x0055a4,0xffffff,0xef4135],SUI:[0xd52b1e,0xffffff,0xd52b1e],NED:[0xae1c28,0xffffff,0x21468b],USA:[0xb22234,0xffffff,0x3c3b6e],
+  AUS:[0x00843d,0xffcd00,0x00843d],COL:[0xfcd116,0x003893,0xce1126],CAN:[0xd80621,0xffffff,0xd80621],BEL:[0x111111,0xfdda24,0xef3340],LAT:[0x9e3039,0xffffff,0x9e3039],
+  GBR:[0x012169,0xffffff,0xc8102e],NZL:[0x111111,0xffffff,0x111111],ECU:[0xffdd00,0x034ea2,0xed1c24],CHN:[0xde2910,0xffde00,0xde2910],ITA:[0x009246,0xffffff,0xce2b37],
+  GER:[0x111111,0xdd0000,0xffce00],ARG:[0x74acdf,0xffffff,0x74acdf],AIN:[0x9aa0a8,0xffffff,0x9aa0a8],ESP:[0xaa151b,0xf1bf00,0xaa151b],DEN:[0xc8102e,0xffffff,0xc8102e],
+  CZE:[0xffffff,0xd7141a,0x11457e],BRA:[0x009c3b,0xffdf00,0x002776],JPN:[0xffffff,0xbc002d,0xffffff],SVK:[0xffffff,0x0b4ea2,0xee1c25],IRL:[0x169b62,0xffffff,0xff883e],
+  EST:[0x0072ce,0x111111,0xffffff],THA:[0xa51931,0xf4f5f8,0x2d2a4a],MEX:[0x006847,0xffffff,0xce1126],VEN:[0xffcc00,0x00247d,0xcf142b],RSA:[0x007a4d,0xffb612,0xde3831],
+  PUR:[0xed0000,0xffffff,0x0050f0],POR:[0x006600,0xffcc00,0xff0000],NOR:[0xba0c2f,0xffffff,0x00205b],LTU:[0xfdb913,0x006a44,0xc1272d],HUN:[0xce2939,0xffffff,0x477050],
+  CRC:[0x002b7f,0xffffff,0xce1126],CHI:[0x0039a6,0xffffff,0xd52b1e],MAR:[0xc1272d,0x006233,0xc1272d],BOL:[0xd52b1e,0xf9e300,0x007934]};
+const _hex=c=>'#'+(c>>>0).toString(16).padStart(6,'0');
+const KIT_TEX=new Map();
+function kitTex(nat,base,sec,part){const key=nat+'|'+part+'|'+base+'|'+sec;if(KIT_TEX.has(key))return KIT_TEX.get(key);
+  const F=FLAG[nat]||[sec,0xffffff,sec];
+  const t=canvasTex(128,128,(x,w,h)=>{x.fillStyle=_hex(base);x.fillRect(0,0,w,h);
+    const band=(y0,hh)=>{const s=hh/3;F.forEach((c,i)=>{x.fillStyle=_hex(c);x.fillRect(0,y0+i*s,w,s+0.5);});x.fillStyle='rgba(255,255,255,0.85)';x.fillRect(0,y0-2,w,2);x.fillRect(0,y0+hh,w,2);};
+    if(part==='torso'){x.fillStyle=_hex(sec);x.fillRect(0,0,w,h*0.2);band(h*0.3,h*0.16);   // hombros en el 2.º color y franja de la bandera en el pecho
+      x.fillStyle='rgba(0,0,0,0.18)';x.fillRect(0,h*0.86,w,h*0.14);}                       // pretina más oscura
+    else if(part==='upper'){x.fillStyle=_hex(sec);x.fillRect(0,h*0.72,w,h*0.28);}         // manga: arriba (hombro) en el 2.º color
+    else if(part==='lower')band(h*0.08,h*0.22);});                                          // puño con la bandera
+  KIT_TEX.set(key,t);return t;}
+function backTex(name,plate){const key='back|'+name+'|'+plate;if(KIT_TEX.has(key))return KIT_TEX.get(key);
+  const t=canvasTex(256,220,(x,w,h)=>{x.clearRect(0,0,w,h);x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';
+    x.font='900 34px Arial Black, Arial';x.fillText(String(name||'').slice(0,12),w/2,26,w-12);x.font='900 150px Arial Black, Arial';x.fillText(plate||'00',w/2,h/2+28);});
+  KIT_TEX.set(key,t);return t;}
+// casco integral de BMX: base + gráfica de dos tonos con el nombre de la marca a cada lado (texto simple, sin logo)
+const HBRAND={'TROY LEE DESIGNS':'TLD','100%':'100%','O\'NEAL':'O\'NEAL',FOX:'FOX',LEATT:'LEATT',ALPINESTARS:'ALPINESTARS',BELL:'BELL',IXS:'iXS'};
+function helmetTex(key,base,acc,acc2,brand){key='helmet|'+key;if(KIT_TEX.has(key))return KIT_TEX.get(key);
+  const t=canvasTex(512,256,(x,w,h)=>{x.fillStyle=_hex(base);x.fillRect(0,0,w,h);
+    // u=0.75 es el frente y u=0.25 la nuca: franja central de adelante hacia atrás y flechas en cada lado
+    x.fillStyle=_hex(acc);x.fillRect(w*0.7,0,w*0.1,h*0.5);x.fillRect(w*0.2,0,w*0.1,h*0.5);
+    x.fillStyle=_hex(acc2);x.fillRect(w*0.735,0,w*0.03,h*0.5);x.fillRect(w*0.235,0,w*0.03,h*0.5);
+    for(const cx of [0,w*0.5,w]){x.fillStyle=_hex(acc);x.beginPath();x.moveTo(cx-w*0.2,h*0.72);x.lineTo(cx+w*0.16,h*0.5);x.lineTo(cx+w*0.2,h*0.6);x.lineTo(cx-w*0.16,h*0.82);x.fill();
+      x.fillStyle=_hex(acc2);x.beginPath();x.moveTo(cx-w*0.2,h*0.86);x.lineTo(cx+w*0.2,h*0.64);x.lineTo(cx+w*0.2,h*0.69);x.lineTo(cx-w*0.2,h*0.91);x.fill();
+      if(brand){x.fillStyle=(base&0xffffff)>0x888888?'#111':'#fff';x.font='900 30px Arial Black, Arial';x.textAlign='center';x.textBaseline='middle';x.fillText(brand,cx,h*0.44,w*0.22);}}});
+  KIT_TEX.set(key,t);return t;}
+function helmetLook(d){let hs=0;for(const ch of String(d.name))hs=(hs*31+ch.charCodeAt(0))>>>0;const n=NAT[d.nat]||NAT.AIN,F=FLAG[d.nat]||[n[0],0xffffff,n[1]];
+  const base=[0x121214,0xf2f2f2,0x2b2d33,n[0],0x121214][hs%5],acc=base===n[0]?n[1]:(hs>>3)%2?n[0]:F[2],acc2=(base===0xf2f2f2)?0x121214:0xffffff;
+  return{base,acc,tex:helmetTex(d.name,base,acc,acc2,HBRAND[d.helmetBrand]||'')};}
 function buildRiderMesh(o){
   const g=new THREE.Group(),inner=new THREE.Group();g.add(inner);
   const std=(c,r,m)=>new THREE.MeshStandardMaterial({color:c,roughness:r==null?0.7:r,metalness:m||0,emissive:o.emis||0x000000});
   const bk=o.bike;
-  const mJ=std(o.jersey,0.8),mJ2=std(o.helmet,0.6),mP=std(o.pants||0x222228,0.85),mH=std(o.helmet,0.35,0.1),mF=std(bk?bk.frame:o.frame,0.35,0.5),mA=std(bk?bk.acc:o.rim,0.4,0.4),
+  const kit=o.kit,mJ=kit?std(0xffffff,0.8):std(o.jersey,0.8),mJ2=std(o.helmetAcc!=null?o.helmetAcc:o.helmet,0.6),mP=std(o.pants||0x222228,0.85),mH=std(o.helmet,0.35,0.1),mF=std(bk?bk.frame:o.frame,0.35,0.5),mA=std(bk?bk.acc:o.rim,0.4,0.4),
     mT=std(0x141414,0.95),mM=std(0x9a9ea6,0.3,0.9),mG=std(0x111111,0.8),mV=std(0x0a0a0a,0.15,0.2);
   const P=(x,y,z)=>new V3(x,y,z);
   const tube=(a,b,r,m,parent)=>{const t=new THREE.Mesh(unitCyl,m);setLimb(t,a,b,r);(parent||inner).add(t);return t;};
@@ -1221,30 +1272,40 @@ function buildRiderMesh(o){
   // bielas y pedales
   const crank=new THREE.Group();crank.position.copy(BB);inner.add(crank);
   const ring=new THREE.Mesh(new THREE.TorusGeometry(0.095,0.012,4,24),MB?mBlk:mM);ring.rotation.y=Math.PI/2;ring.position.x=0.07;crank.add(ring);
-  for(const sd of [-1,1]){const arm=new THREE.Mesh(new THREE.BoxGeometry(0.02,0.175,0.03),mM);arm.position.set(sd*0.09,sd*0.0875,0);crank.add(arm);
-    const arm2=arm;if(MB)arm2.material=mSilver;const ped=new THREE.Mesh(new THREE.BoxGeometry(0.1,0.02,0.09),MB?mGold:mG);ped.position.set(sd*0.14,sd*0.175,0);crank.add(ped);}
+  // biela de 175 mm en la misma fase que las piernas (poseBody): con crank=0 quedan horizontales, el pie derecho adelante
+  crank.userData.peds=[];
+  for(const sd of [-1,1]){const arm=new THREE.Mesh(new THREE.BoxGeometry(0.02,0.03,0.175),MB?mSilver:mM);arm.position.set(sd*0.09,0,-sd*0.0875);crank.add(arm);
+    const ped=new THREE.Mesh(new THREE.BoxGeometry(0.1,0.02,0.09),MB?mGold:mG);ped.position.set(sd*0.14,0,-sd*0.175);crank.add(ped);crank.userData.peds.push(ped);}
   // piloto: muñeco articulado de diseño propio (casco grande, equipo acolchado, proporciones de caricatura deportiva)
   const nBike=inner.children.length;
+  if(kit){mJ.map=kitTex(kit,o.jersey,o.jersey2,'torso');}
+  const mJu=kit?Object.assign(std(0xffffff,0.8),{map:kitTex(kit,o.jersey,o.jersey2,'upper')}):mJ,mJl=kit?Object.assign(std(0xffffff,0.8),{map:kitTex(kit,o.jersey,o.jersey2,'lower')}):mJ;
   const mSk=std(0x111114,0.9),mPad=std(0x1c1c22,0.6),mStr=std(o.helmet,0.5),mSh=std(0xf2f2f2,0.5),mSole=std(0x111111,0.9);
   const C=m=>{const t=new THREE.Mesh(unitCyl,m);inner.add(t);return t;},Sph=(m,r)=>{const t=new THREE.Mesh(new THREE.SphereGeometry(r,14,10),m);inner.add(t);return t;};
   const rig={
     torso:C(mJ),chest:Sph(mJ,0.17),belly:Sph(mP,0.165),neck:C(mSk),
     helmet:new THREE.Group(),
-    arms:[-1,1].map(x=>({x,up:C(mJ),lo:C(mJ),sh:Sph(mJ,0.085),el:Sph(mPad,0.06),gl:new THREE.Mesh(new THREE.BoxGeometry(0.085,0.075,0.1),mG)})),
+    arms:[-1,1].map(x=>({x,up:C(mJu),lo:C(mJl),sh:Sph(mJu,0.085),el:Sph(mPad,0.06),gl:new THREE.Mesh(new THREE.BoxGeometry(0.085,0.075,0.1),mG)})),
     legs:[-1,1].map(x=>({x,th:C(mP),sh:C(mP),hip:Sph(mP,0.095),kn:Sph(mPad,0.075),shoe:new THREE.Group()}))};
   for(const A of rig.arms)inner.add(A.gl);
   // casco integral grande con antiparras, franja y visera
   const H=rig.helmet;inner.add(H);
-  const shell=new THREE.Mesh(new THREE.SphereGeometry(0.19,20,14),mH);shell.scale.set(0.95,1,1.12);H.add(shell);
+  const mHs=o.helmetTex?Object.assign(std(0xffffff,0.3,0.1),{map:o.helmetTex}):mH;
+  const shell=new THREE.Mesh(new THREE.SphereGeometry(0.19,24,16),mHs);shell.scale.set(0.95,1,1.15);H.add(shell);
   const chin=new THREE.Mesh(new THREE.CapsuleGeometry(0.075,0.12,4,10),mH);chin.rotation.z=Math.PI/2;chin.position.set(0,-0.12,-0.15);H.add(chin);
-  const stripe=new THREE.Mesh(new THREE.SphereGeometry(0.192,20,8,0,Math.PI*2,0.25,0.35),mStr);stripe.scale.set(0.96,1,1.13);H.add(stripe);
-  const peak=new THREE.Mesh(new THREE.BoxGeometry(0.26,0.025,0.17),mJ2);peak.position.set(0,0.13,-0.18);peak.rotation.x=-0.3;H.add(peak);
+  if(!o.helmetTex){const stripe=new THREE.Mesh(new THREE.SphereGeometry(0.192,20,8,0,Math.PI*2,0.25,0.35),mStr);stripe.scale.set(0.96,1,1.13);H.add(stripe);}
+  // visera larga atornillada (típica de BMX), rejilla de la mentonera, boca y ventilaciones de la frente
+  const peak=new THREE.Mesh(new THREE.BoxGeometry(0.3,0.02,0.22),mJ2);peak.position.set(0,0.135,-0.2);peak.rotation.x=-0.22;H.add(peak);
+  for(const sx of [-1,1]){const sc=new THREE.Mesh(new THREE.CylinderGeometry(0.012,0.012,0.012,8),mM);sc.rotation.z=Math.PI/2;sc.position.set(sx*0.175,0.1,-0.12);H.add(sc);}
+  const mGr=std(0x0c0c0e,0.6,0.3);const grl=new THREE.Mesh(new THREE.BoxGeometry(0.11,0.05,0.02),mGr);grl.position.set(0,-0.115,-0.235);H.add(grl);
+  for(const sx of [-1,1]){const cv=new THREE.Mesh(new THREE.BoxGeometry(0.03,0.025,0.02),mGr);cv.position.set(sx*0.085,-0.1,-0.215);cv.rotation.y=sx*0.5;H.add(cv);}
+  for(const sx of [-1,0,1]){const tv=new THREE.Mesh(new THREE.BoxGeometry(0.028,0.012,0.05),mGr);tv.position.set(sx*0.05,0.17,-0.1);tv.rotation.x=-0.6;H.add(tv);}
   const gog=new THREE.Mesh(new THREE.BoxGeometry(0.2,0.075,0.05),mV);gog.position.set(0,0.02,-0.2);H.add(gog);
   const gogF=new THREE.Mesh(new THREE.BoxGeometry(0.22,0.09,0.035),std(o.goggle||0xffffff,0.4));gogF.position.set(0,0.02,-0.18);H.add(gogF);
   const strap=new THREE.Mesh(new THREE.TorusGeometry(0.188,0.012,4,24),std(0x111111,0.6));strap.rotation.x=Math.PI/2;strap.scale.set(1,1.12,1);strap.position.y=0.02;H.add(strap);
   if(o.female){const hc=[0x2a1a10,0x6a4a2a,0xc9a060,0x111111][(o.plate||'0').length%4];const pt=new THREE.Mesh(new THREE.CapsuleGeometry(0.05,0.24,4,8),std(hc,0.9));pt.position.set(0,-0.13,0.22);pt.rotation.x=0.55;H.add(pt);}
   // número en la espalda
-  const back=new THREE.Mesh(new THREE.PlaneGeometry(0.22,0.17),new THREE.MeshBasicMaterial({map:textTex(o.plate||'00','rgba(0,0,0,0)','#ffffff',128,104),transparent:true,side:THREE.DoubleSide,depthWrite:false}));inner.add(back);rig.back=back;
+  const back=new THREE.Mesh(new THREE.PlaneGeometry(0.22,0.17),new THREE.MeshBasicMaterial({map:o.backName?backTex(o.backName,o.plate):textTex(o.plate||'00','rgba(0,0,0,0)','#ffffff',128,104),transparent:true,side:THREE.DoubleSide,depthWrite:false}));inner.add(back);rig.back=back;
   // zapatillas gruesas
   for(const L of rig.legs){const sh=L.shoe;const up=new THREE.Mesh(new THREE.CapsuleGeometry(0.055,0.14,4,8),mSh);up.rotation.x=Math.PI/2;up.position.set(0,0.035,-0.02);sh.add(up);
     const so=new THREE.Mesh(new THREE.BoxGeometry(0.105,0.03,0.26),mSole);so.position.set(0,-0.01,-0.02);sh.add(so);inner.add(sh);}
@@ -1355,7 +1416,7 @@ function poseRider(rm,r,t){
   const mt=r.manual&&!r.air?0.26+0.035*Math.sin(t*2.6+(rm.ph||0)):(!r.air?mo.pre*0.1:0);rm.man=(rm.man||0)+(mt-(rm.man||0))*(mt>rm.man?0.09:0.14);
   {const a=rm.man,ca=Math.cos(a),sa=Math.sin(a),py=0.27,pz=0.52;rm.inner.rotation.x=a;rm.inner.position.set(0,py-(py*ca-pz*sa),pz-(py*sa+pz*ca));}
   rm.dist+=Math.max(0,r.v)*0.016*TS;for(const w of rm.wheels)w.rotation.x=-rm.dist/0.27;
-  rm.crank.rotation.x=-r.crank;
+  rm.crank.rotation.x=-r.crank;for(const pd of rm.crank.userData.peds)pd.rotation.x=r.crank;   // el pedal gira sobre su eje y queda plano bajo la zapatilla
   // whip: la bici gira de lado en el aire y vuelve antes de aterrizar
   const wt=r.air?(r.whip||0):0;rm.pose.whip+=(wt-rm.pose.whip)*0.18;
   poseBody(rm,r,0.016,false);
@@ -1585,7 +1646,7 @@ function heatIdx(){return curHeats().indexOf(myHeat());}
 function raceLabel(){const i=heatIdx();if(EVT.tut)return'APRENDER A CORRER';
   if(EVT.wc){const st=EVT.stage,n=st.heats.length;return st.name+(st.type==='final'?'':' · MANGA '+(i+1)+'/'+n)+(st.runs>1?' · MOTO '+EVT.run+'/'+st.runs:'');}if(EVT.round==='moto')return(OLYF?'CUARTOS DE FINAL · MANGA '+EVT.run+'/3 · SERIE ':'MOTO '+EVT.run+'/3 · MANGA ')+'ABCD'[i];if(EVT.round==='semi')return'SEMIFINAL '+(i+1)+(SEMI_RUNS>1?' · MANGA '+EVT.run+'/3':'');return OLYF?'FINAL OLÍMPICA':'FINAL';}
 function roundTheme(){return CUR.alwaysNight?'night':'day';}
-function styleFor(d){const n=NAT[d.nat]||NAT.AIN;return{tag:d.plate+' '+d.short,tagCol:n[2],jersey:n[0],helmet:n[1],frame:n[1],pants:0x24242c,plate:d.plate,rim:n[0],bike:bikeFor(d)||d.bike,female:d.female};}
+function styleFor(d){const n=NAT[d.nat]||NAT.AIN,hl=helmetLook(d);return{tag:d.plate+' '+d.short,tagCol:n[2],jersey:n[0],jersey2:n[1],kit:d.nat,backName:d.short,helmet:hl.base,helmetAcc:hl.acc,helmetTex:hl.tex,frame:n[1],pants:0x24242c,plate:d.plate,rim:n[0],bike:bikeFor(d)||d.bike,female:d.female};}
 
 /* ---- elección de carril (como en una carrera real): después de clasificar, el mejor ubicado elige primero ---- */
 let GP=null,TEAMS=[];const START_CALM=42;   // metros desde la puerta en que los rivales no te cierran
@@ -1610,7 +1671,7 @@ function setupRace(){
   riders=[];rivals=[];player=null;
   order.forEach((d,i)=>{const lane=GATE_PICK[i],u=laneU(lane);
     if(d.isPlayer){player=newRider({isPlayer:true,lane:u,u,name:'TÚ',data:d,gate:lane,forgive:DIFF().forgive});player.y=TR.h(player.s);riders.push(player);
-      const pm=buildRiderMesh({tag:'20',tagCol:'#ff4fb3',jersey:0xff4fb3,helmet:0x8b3dff,frame:0x5a1cc4,plate:'20',rim:0x7a2be0,myBike:true,bike:{frame:0x5a1cc4,acc:0xff8f9e,brand:'MEYBO'}});
+      const pm=buildRiderMesh({tag:'20',tagCol:'#ff4fb3',jersey:0xff4fb3,helmet:0x8b3dff,helmetAcc:0xff4fb3,helmetTex:helmetTex('__yo',0x8b3dff,0xff4fb3,0xffffff,''),backName:'YELA',frame:0x5a1cc4,plate:'20',rim:0x7a2be0,myBike:true,bike:{frame:0x5a1cc4,acc:0xff8f9e,brand:'MEYBO'}});
       pm.isPl=true;pm.bodyP.visible=false;pm.tag.visible=false;pm.g.visible=false;riderMeshes.set(player,pm);}
     else{const r=newRider({role:['under','over','sandL','sandR','block','chase','chase'][i%7],lane:u,u,P:1950*d.sk,baseP:1950*d.sk,F:820*d.sk,tech:d.tech,skill:d.sk,react:d.react+rnd(0,0.06),name:d.short,data:d,gate:lane});r.y=TR.h(r.s);riderMeshes.set(r,buildRiderMesh(styleFor(d)));rivals.push(r);riders.push(r);}});
   for(const [,m] of riderMeshes)addOutlines(m.g);applyStyleAll();envIntensity(scene);
@@ -1877,10 +1938,49 @@ function raceUpdate(dt){
   if(p.finishT!=null){endT+=dt;if(endT>2.0)finishRace();}
   else if(fin.length===rivals.length){allDoneT+=dt;if(allDoneT>20)finishRace();}
 }
+/* ============================ REPETICIÓN ============================
+   Graba el estado de cada piloto 30 veces por segundo durante la carrera y lo reproduce al final:
+   empieza siguiendo a tu piloto y con ◄ ► eliges a quién ver. Al salir se restaura el estado real. */
+const RK=['s','u','y','air','vx','vy','ap','v','crank','manual','pedaling','popT','lv','whip','crashT','finishT'];
+let REC=null,RP=null;
+const crCopy=c=>c?{s0:c.s0,u0:c.u0,psi0:c.psi0,kind:c.kind,t:c.t,b:Object.assign({},c.b),p:Object.assign({},c.p)}:null;
+function recSnap(){return riders.map(r=>{const o={absorb:!!(r.ctl&&r.ctl.absorb),cr:crCopy(r.cr)};for(const k of RK)o[k]=r[k];return o;});}
+function recFrame(){if(EVT&&EVT.tut)return;if(!REC||REC.src!==riders)REC={src:riders,riders:riders.slice(),f:[],last:-1};
+  if(raceT-REC.last<1/30)return;REC.last=raceT;REC.f.push({t:raceT,R:recSnap()});if(REC.f.length>30*240)REC.f.shift();}
+function recApply(R,R2,k){REC.riders.forEach((r,i)=>{const o=R[i];if(!o)return;for(const key of RK)r[key]=o[key];
+    const o2=R2&&R2[i];if(o2&&!o.cr&&!o2.cr)for(const key of ['s','u','y','crank','v'])r[key]=o[key]+(o2[key]-o[key])*k;   // suave entre cuadros grabados
+    r.ctl=r.ctl||{};r.ctl.absorb=o.absorb;r.cr=crCopy(o.cr);});}
+function startReplay(){if(!REC||REC.src!==riders||REC.f.length<10)return false;
+  RP={live:recSnap(),t:REC.f[0].t,i:0,sel:Math.max(0,REC.riders.indexOf(player)),speed:1,play:true};
+  state='replay';stateT=0;scInit=false;AU.silence();return true;}
+function exitReplay(){recApply(RP.live);RP=null;state='results';stateT=1.1;scInit=false;}
+function replayUpdate(dt){const F=REC.f,n=REC.riders.length;stateT+=dt;
+  if(consume('left')){RP.sel=(RP.sel+n-1)%n;scInit=false;AU.fx('tick');}
+  if(consume('right')){RP.sel=(RP.sel+1)%n;scInit=false;AU.fx('tick');}
+  if(consume('pop')||consume('enter'))RP.play=!RP.play;
+  if(consume('down'))RP.speed=RP.speed===1?0.35:1;
+  if(consume('pause')||consume('getup')){exitReplay();return;}
+  if(RP.play){RP.t+=dt*RP.speed;if(RP.t>F[F.length-1].t){RP.t=F[0].t;RP.i=0;scInit=false;}}
+  if(RP.i>=F.length-1||F[RP.i].t>RP.t)RP.i=0;while(RP.i<F.length-2&&F[RP.i+1].t<=RP.t)RP.i++;
+  const a=F[RP.i],b=F[RP.i+1]||a;recApply(a.R,b.R,b.t>a.t?clamp((RP.t-a.t)/(b.t-a.t),0,1):0);}
+function drawReplay(){const F=REC.f,n=REC.riders.length,r=REC.riders[RP.sel],d=r.data||{};
+  hx.fillStyle='rgba(6,8,16,0.6)';hx.fillRect(0,0,LW,70);
+  T('REPETICIÓN'+(RP.speed<1?' · CÁMARA LENTA':'')+(RP.play?'':' · PAUSA'),20,22,20,'#ffd21a','left');
+  T(r.isPlayer?'#20 TÚ · ECUADOR':(d.plate+' · '+(d.name||d.short)+' · '+d.nat),20,50,17,natCol(r.isPlayer?{isPlayer:true}:d),'left');
+  const bk=r.isPlayer?{brand:'MEYBO',model:''}:(bikeFor(d)||d.bike||{}),hb=r.isPlayer?'':d.helmetBrand;
+  T('BICI: '+(bk.brand||'—')+(bk.model?' '+bk.model:'')+(hb?'   ·   CASCO: '+hb:''),LW-20,22,13,'#ddd','right',false);
+  T('VISTA: '+(viewMode===2?'LATERAL':'DETRÁS DEL PILOTO')+' (V)',LW-20,48,12,'#9cf','right',false);
+  btn(LW-150,80,130,34,'◀ VOLVER','rpBack',()=>{pressed.pause=true;},{size:13});
+  btn(LW-290,80,130,34,RP.play?'❚❚ PAUSA':'▶ SEGUIR','rpPlay',()=>{pressed.pop=true;},{size:13});
+  btn(LW-430,80,130,34,RP.speed<1?'VELOCIDAD 1×':'LENTO ×0.35','rpSlow',()=>{pressed.down=true;},{size:12});
+  const w=(LW-40)/n;REC.riders.forEach((q,i)=>{const dq=q.data||{};btn(20+i*w,LH-96,w-6,32,q.isPlayer?'TÚ':(dq.short||'?'),'rp'+i,()=>{RP.sel=i;scInit=false;},{sel:i===RP.sel,size:12});});
+  const t0=F[0].t,t1=F[F.length-1].t,k=clamp((RP.t-t0)/Math.max(0.01,t1-t0),0,1);
+  hx.fillStyle='rgba(255,255,255,0.2)';hx.fillRect(20,LH-54,LW-40,6);hx.fillStyle='#ffd21a';hx.fillRect(20,LH-54,(LW-40)*k,6);
+  T('◄ ► ELEGIR PILOTO  ·  ESPACIO PAUSA  ·  S LENTO  ·  V CÁMARA  ·  ESC VOLVER',LW/2,LH-22,12,'#ccc','center',false);}
 function finishRace(){profCommit(player&&player.finishT==null);
   // completar la carrera de quienes aún no llegan (simulación rápida, sin dibujar)
   const h=1/120;let g=0;const ctx={riders,raceT,player};
-  while(rivals.some(r=>r.finishT==null)&&g<120*70){for(const r of rivals){if(r.finishT!=null)continue;r.started=true;aiCtl(r,h,ctx);stepRider(r,r.ctl,h*TS,false);if(r.s>=FIN)r.finishT=raceT-(r.s-FIN)/Math.max(1,r.v*TS);}raceT+=h;g++;}
+  while(rivals.some(r=>r.finishT==null)&&g<120*70){for(const r of rivals){if(r.finishT!=null)continue;r.started=true;aiCtl(r,h,ctx);stepRider(r,r.ctl,h*TS,false);if(r.s>=FIN)r.finishT=raceT-(r.s-FIN)/Math.max(1,r.v*TS);}raceT+=h;g++;recFrame();}
   const ord=riders.slice().sort((a,b)=>(a.finishT==null?1e9:a.finishT)-(b.finishT==null?1e9:b.finishT));
   ord.forEach((r,i)=>EVT.pts.get(r.data).push(i+1));
   for(const hh of curHeats())if(hh!==myHeat())simRun(hh);
@@ -1997,7 +2097,7 @@ function update(dt){
       else if(consume('pause'))goTitle();break;
     case 'gate':gateUpdate(dt);break;
     case 'race':{let hitMenu=false;if(ptrClick){const c=ptrClick,b=menuBtn;if(c.x>=b.x&&c.x<=b.x+b.w&&c.y>=b.y&&c.y<=b.y+b.h){hitMenu=true;pressed.enter=false;}ptrClick=null;}
-      if(consume('pause')||hitMenu){state='pause';pauseSel=0;pauseConfirm=false;pauseT=0;orbitA=null;ptrClick=null;AU.fx('pause');break;}}raceUpdate(dt);
+      if(consume('pause')||hitMenu){state='pause';pauseSel=0;pauseConfirm=false;pauseT=0;orbitA=null;ptrClick=null;AU.fx('pause');break;}}raceUpdate(dt);recFrame();
       if(gateHit<2){gateW+=dt*30;gateDrop+=gateW*dt;if(gateDrop>=1){gateDrop=1;if(gateHit===0){if(!gateFile)AU.fx('clang');gateW=-gateW*0.18;gateHit=1;}else{if(gateW>0.5)AU.fx('clang2');gateHit=2;gateW=0;}}}break;
     case 'pause':{
       if(consume('pedal')){pauseSel=(pauseSel+PAUSE_OPTS.length-1)%PAUSE_OPTS.length;pauseConfirm=false;AU.fx('tick');}
@@ -2010,7 +2110,8 @@ function update(dt){
         else if(o==='REINICIAR CARRERA'){if(!pauseConfirm){pauseConfirm=true;AU.fx('tick');}else{AU.fx('pause');setupRace();}}
         else if(o==='VOLVER AL MENÚ'){if(!pauseConfirm){pauseConfirm=true;AU.fx('tick');}else{AU.fx('pause');goTitle();}}}
       break;}
-    case 'results':stateT+=dt;if(stateT>1&&lastRes&&(lastRes.final||(lastRes.last&&!lastRes.qual))&&consume('change')){openTracks('results',CUR.mode);break;}if(stateT>1&&(consume('enter')||consume('pop')))nextFromResults();else if(stateT>0.5&&consume('pause'))goTitle();break;
+    case 'replay':replayUpdate(dt);break;
+    case 'results':stateT+=dt;if(stateT>0.5&&consume('getup')&&startReplay())break;if(stateT>1&&lastRes&&(lastRes.final||(lastRes.last&&!lastRes.qual))&&consume('change')){openTracks('results',CUR.mode);break;}if(stateT>1&&(consume('enter')||consume('pop')))nextFromResults();else if(stateT>0.5&&consume('pause'))goTitle();break;
   }
   if(player&&state==='race'){const p=player;AU.amb(Math.max(0,p.v),p.air,!p.air&&p.crashT<=0,0.08+(p.s>FIN-60?0.12:0)+(p.finishT!=null?0.15:0)+AMB.E.value*0.22,dt);}
 }
@@ -2091,6 +2192,7 @@ function pauseCamera(p,dt){const s=p.s,h=p.air?p.y:TR.h(s);surf(s,p.u,h+0.9,_sa)
 function updateCamera(dt){
   if(window.__camOverride){const o=window.__camOverride;cam.position.set(bbox.cx+o[0],o[1],bbox.cz+o[2]);cam.lookAt(bbox.cx+o[3],o[4],bbox.cz+o[5]);cam.fov=70;cam.updateProjectionMatrix();return;}
   if(state==='title'||!player){const s=(time*13)%(TR.END-30)+5,h=TR.h(s);surf(s,1.5,h+3.2,cam.position);surf(s+14,0,TR.h(s+14)+1.2,tmpV);cam.lookAt(tmpV);cam.fov=70;cam.updateProjectionMatrix();return;}
+  if(state==='replay'&&RP){const q=REC.riders[RP.sel];if(viewMode===2)sideCamera(q,dt);else chaseCamera(q,dt);return;}
   const p=player,s=p.s,dir=TR.dir(s),bk=TR.bank(s);
   if(state==='pause'){pauseCamera(p,dt);CFX.mode='pause';return;}
   camFxStep(p,dt);
@@ -2167,10 +2269,10 @@ function render(dt){
   if(rain.m.visible){const p=rain.p,c=cam.position;for(let i=0;i<rain.n;i++){const d=rain.d[i];d[1]-=dt*28;if(d[1]<-2){d[1]=rnd(18,26);d[0]=rnd(-30,30);d[2]=rnd(-30,30);}
     p[i*6]=c.x+d[0];p[i*6+1]=c.y+d[1];p[i*6+2]=c.z+d[2];p[i*6+3]=c.x+d[0]+0.15;p[i*6+4]=c.y+d[1]-1.1;p[i*6+5]=c.z+d[2];}rain.m.geometry.attributes.position.needsUpdate=true;}
   gateBar.rotation.x=-Math.PI/2*sstep(gateDrop);
-  const extV=sideCam||state==='pause';for(const [r,m] of riderMeshes){if(m.isPl){m.g.visible=!!r.cr||extV;m.bodyP.visible=extV;if(!m.g.visible)continue;}poseRider(m,r,time);if(sideCam&&!m.isPl){m.g.visible=m.g.position.distanceTo(cam.position)>3.4;}else if(!m.isPl)m.g.visible=true;if(!r.cr){const dd=m.g.position.distanceTo(cam.position);m.tag.material.opacity=sideCam?clamp((dd-4)/4,0,1)*clamp((40-dd)/15,0,1)*0.85:clamp((dd-3)/6,0,1);}}
+  const extV=sideCam||state==='pause'||state==='replay';for(const [r,m] of riderMeshes){if(m.isPl){m.g.visible=!!r.cr||extV;m.bodyP.visible=extV;if(!m.g.visible)continue;}poseRider(m,r,time);if(sideCam&&!m.isPl){m.g.visible=m.g.position.distanceTo(cam.position)>3.4;}else if(!m.isPl)m.g.visible=true;if(!r.cr){const dd=m.g.position.distanceTo(cam.position);m.tag.material.opacity=sideCam?clamp((dd-4)/4,0,1)*clamp((40-dd)/15,0,1)*0.85:clamp((dd-3)/6,0,1);}}
   // la sombra sigue a la cámara
   tmpV.copy(cam.position);tmpV.y=0;sunL.target.position.copy(tmpV);sunL.position.copy(tmpV).addScaledVector(sunDirV,150);
-  const fp=player&&state!=='title'&&state!=='tracks'&&!sideCam&&state!=='pause';
+  const fp=player&&state!=='title'&&state!=='tracks'&&!sideCam&&state!=='pause'&&state!=='replay';
   if(gopro&&fp){renderer.setRenderTarget(rt);renderer.clear();renderer.render(scene,cam);renderer.clearDepth();renderer.render(vmScene,vmCam);renderer.setRenderTarget(null);renderer.clear();renderer.render(postScene,postCam);}
   else{renderer.clear();renderer.render(scene,cam);if(fp){renderer.clearDepth();renderer.render(vmScene,vmCam);}}
   drawHUD();
@@ -2236,6 +2338,7 @@ function drawHUD(){
   if(state==='tracks'){if(!window.__camOverride)drawTracks();return;}
   const p=player;if(!p)return;
   if(state==='pause'&&player){drawPause();return;}
+  if(state==='replay'&&RP){drawReplay();return;}
   if(state==='race'||state==='gate'){
     if(!sideCam){speedLines(p.v);drawHelmet();}
     if(flash>0){hx.fillStyle=`rgba(${flashC},${flash*0.45})`;hx.fillRect(0,0,LW,LH);}
@@ -2490,7 +2593,7 @@ function drawResults(){
   T('Velocidad máxima '+Math.round(R.maxV*3.6)+' km/h · Caídas: '+R.crashes+(bestTime?' · Tu mejor tiempo: '+WT(bestTime).toFixed(3)+' s':''),LW/2,LH-60,12,'#bbb');
   const next=R.final||(R.last&&!R.qual)||R.over?'ENTER: SEGUIR INTENTANDO (misma pista)   ·   C: CAMBIAR DE PISTA':R.last?(EVT.wc?'ENTER: SIGUIENTE RONDA':EVT.round==='moto'?'ENTER: IR A SEMIFINALES':'ENTER: IR A LA FINAL'):'ENTER: SIGUIENTE MANGA';
   if(stateT>1&&Math.floor(time*2)%2)T(next,LW/2,LH-32,16,'#fff');T('ESC: menú principal',LW/2,LH-12,10,'#888','center',false);
-  if(stateT>1){btn(LW-200,LH-56,180,40,'CONTINUAR ▶','resGo',()=>{pressed.enter=true;},{size:15});btn(20,LH-56,130,40,'◀ MENÚ','resBack',()=>{pressed.pause=true;});
+  if(stateT>1){btn(LW-200,LH-56,180,40,'CONTINUAR ▶','resGo',()=>{pressed.enter=true;},{size:15});btn(20,LH-56,130,40,'◀ MENÚ','resBack',()=>{pressed.pause=true;});if(REC&&REC.src===riders&&REC.f.length>=10)btn(LW-390,LH-56,180,40,'▶ REPETICIÓN (R)','resRep',()=>{pressed.getup=true;},{size:14});
     if(lastRes&&(lastRes.final||(lastRes.last&&!lastRes.qual)))btn(160,LH-56,170,40,'CAMBIAR PISTA','resTrk',()=>{pressed.change=true;});}
 }
 
@@ -2504,6 +2607,6 @@ function frame(now){const rawDt=Math.max(0.0001,(now-last)/1000);const dt=Math.m
     else if(fpsT>5)fpsT=0;}pollGamepad(dt);touchVis();update(dt);render(dt);for(const k in pressed)pressed[k]=false;requestAnimationFrame(frame);}
 applyQuality();goTitle();if(HASH.go==='1'){try{history.replaceState(null,'',location.pathname+location.search+'#pista='+TRACK_ID);}catch(e){}startEvent();}requestAnimationFrame(frame);
 window.__tick=(dt,n)=>{for(let i=0;i<n;i++){pollGamepad(dt);touchVis();update(dt);for(const k in pressed)pressed[k]=false;}};
-window.__g={TR,get state(){return state;},get player(){return player;},get rivals(){return rivals;},get rank(){return rank;},get EVT(){return EVT;},get lastRes(){return lastRes;},
+window.__g={TR,get meshes(){return riderMeshes;},get replay(){return RP&&{sel:RP.sel,riders:REC.riders};},get state(){return state;},get player(){return player;},get rivals(){return rivals;},get rank(){return rank;},get EVT(){return EVT;},get lastRes(){return lastRes;},
   evalPlan,bestPlan,stepRider,newRider,keys,pressed,startEvent,setupRace,setState(s){state=s;},startTutorial,get TUT(){return TUT;},info(){return{calls:renderer.info.render.calls,tri:renderer.info.render.triangles,geo:renderer.info.memory.geometries};},setAssist(a){assist=a;},crash(r,c,o){EV.crash(r,c,o);},setCat(i){catIdx=i;},get bbox(){return bbox;},setFmt(f){wcFmt=f;},get EVT(){return EVT;},get gateT(){return gateT;},addPodium};
 })();

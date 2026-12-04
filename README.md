@@ -17,6 +17,8 @@ Videojuego de **BMX Racing** para el navegador, hecho con **Three.js**. Corres c
 - **Técnica de BMX:** bombeo (pump), manual en los whoops, tirón en el labio, whip, aterrizaje empujando la bajada y peraltes con agarre.
 - **Caídas físicas:** bici y piloto salen volando por separado, y hay que recuperar el aliento.
 - **Cámaras:** casco (primera persona con lente GoPro), tercera persona y lateral, con movimiento según el terreno.
+- **Repetición:** al terminar cada carrera, *▶ REPETICIÓN* (tecla R) la vuelve a pasar siguiendo a tu piloto; con ◄ ► eliges a quién ver, ESPACIO pausa, S cámara lenta y V cambia la cámara.
+- **Equipo realista:** uniforme de cada selección (colores de la bandera en el pecho y los puños, apellido y número en la espalda), cascos integrales de BMX con visera larga y la marca de cada piloto escrita, y pies que siguen a los pedales. Las bicis de unos 50 pilotos usan la marca confirmada en fuentes públicas 2024-2026 (Chase, Meybo, Inspyre, Commencal, Supercross, Daylight, Prophecy, Mongoose, Sunn…); solo el nombre escrito, sin logos.
 - **Ambiente:** público 3D que reacciona, banderas que flamean, polvo, nubes y reflejos.
 - **Tutorial** paso a paso en cámara lenta, **Mis podios** y **Configuración**, todo usable con teclado, mouse o pantalla táctil.
 
@@ -95,6 +97,8 @@ python3 tests/test_todas_las_pistas.py # las 12 pistas
 python3 tests/test_copa_del_mundo.py   # evento completo
 python3 tests/test_tutorial.py         # tutorial de 9 pasos
 python3 tests/test_pausa_al_salir.py   # pausa sola si cambias de pestaña en plena carrera
+python3 tests/test_pies_en_pedales.py  # los pies van pegados a los pedales
+python3 tests/test_repeticion.py       # repetición: empieza contigo, cambia de piloto y vuelve a los resultados
 python3 tests/test_control_y_tactil.py # control PS/Xbox simulado y botones táctiles en celular
 ```
 
