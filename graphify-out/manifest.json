@@ -1,0 +1,110 @@
+{
+  "build.py": {
+    "mtime": 1796453764.6618116,
+    "seen": 1796454029.7722,
+    "ast_hash": "33535c32666155469628d66e0d69846a",
+    "semantic_hash": "33535c32666155469628d66e0d69846a"
+  },
+  "src/game.js": {
+    "mtime": 1796453764.661898,
+    "seen": 1796454029.772205,
+    "ast_hash": "d2286d11221a84ceb03e7053447f9a42",
+    "semantic_hash": "d2286d11221a84ceb03e7053447f9a42"
+  },
+  "src/roster.js": {
+    "mtime": 1796453764.6619928,
+    "seen": 1796454029.7722073,
+    "ast_hash": "76247a350d689439268f242e8be49686",
+    "semantic_hash": "76247a350d689439268f242e8be49686"
+  },
+  "tests/test_carga.py": {
+    "mtime": 1796453764.6620357,
+    "seen": 1796454029.7722085,
+    "ast_hash": "cf285dc155382358fc3460c2c0e11467",
+    "semantic_hash": "cf285dc155382358fc3460c2c0e11467"
+  },
+  "tests/test_carreras.py": {
+    "mtime": 1796453764.662047,
+    "seen": 1796454029.7722094,
+    "ast_hash": "28beae3f2fa5ae89038291b382893703",
+    "semantic_hash": "28beae3f2fa5ae89038291b382893703"
+  },
+  "tests/test_control_y_tactil.py": {
+    "mtime": 1796453764.6620593,
+    "seen": 1796454029.7722101,
+    "ast_hash": "b86c0bada2911902b83120500ff63563",
+    "semantic_hash": "b86c0bada2911902b83120500ff63563"
+  },
+  "tests/test_copa_del_mundo.py": {
+    "mtime": 1796453764.6620665,
+    "seen": 1796454029.7722113,
+    "ast_hash": "9d8865cf380af11447c93f4cfd636ee7",
+    "semantic_hash": "9d8865cf380af11447c93f4cfd636ee7"
+  },
+  "tests/test_pausa_al_salir.py": {
+    "mtime": 1796453764.6620734,
+    "seen": 1796454029.772212,
+    "ast_hash": "cae76b3e7a5f33105547cc145a28f359",
+    "semantic_hash": "cae76b3e7a5f33105547cc145a28f359"
+  },
+  "tests/test_pies_en_pedales.py": {
+    "mtime": 1796453764.662081,
+    "seen": 1796454029.7722127,
+    "ast_hash": "a4667f8dc4f8c63160922e247b1d5ed5",
+    "semantic_hash": "a4667f8dc4f8c63160922e247b1d5ed5"
+  },
+  "tests/test_repeticion.py": {
+    "mtime": 1796453764.6620893,
+    "seen": 1796454029.772214,
+    "ast_hash": "bc2adc71dda241f6901db746ca733b0e",
+    "semantic_hash": "bc2adc71dda241f6901db746ca733b0e"
+  },
+  "tests/test_todas_las_pistas.py": {
+    "mtime": 1796453764.6620963,
+    "seen": 1796454029.772215,
+    "ast_hash": "b71b2877296fb573a91fe476e996ed2b",
+    "semantic_hash": "b71b2877296fb573a91fe476e996ed2b"
+  },
+  "tests/test_tutorial.py": {
+    "mtime": 1796453764.6621027,
+    "seen": 1796454029.7722158,
+    "ast_hash": "ee3e8983272f20c9a87cfe3617cd5b46",
+    "semantic_hash": "ee3e8983272f20c9a87cfe3617cd5b46"
+  },
+  "CLAUDE.md": {
+    "mtime": 1796453764.6617787,
+    "seen": 1796454029.7722166,
+    "ast_hash": "5d504cfce4ccd063698a51376786639b",
+    "semantic_hash": "5d504cfce4ccd063698a51376786639b"
+  },
+  "README.md": {
+    "mtime": 1796453764.6617994,
+    "seen": 1796454029.7722173,
+    "ast_hash": "10dcc246d7b19bd83c6fb25f3ca8916b",
+    "semantic_hash": "10dcc246d7b19bd83c6fb25f3ca8916b"
+  },
+  "docs/historial_chat.md": {
+    "mtime": 1796453764.6618712,
+    "seen": 1796454029.7722182,
+    "ast_hash": "7e08736006e9961ff107aa881d7a311a",
+    "semantic_hash": "7e08736006e9961ff107aa881d7a311a"
+  },
+  "docs/pista_rockhill_2021.md": {
+    "mtime": 1796453764.661854,
+    "seen": 1796454029.772219,
+    "ast_hash": "071f230012b52651f76ea23ba34b6a7b",
+    "semantic_hash": "071f230012b52651f76ea23ba34b6a7b"
+  },
+  "src/shell.html": {
+    "mtime": 1796453764.6620152,
+    "seen": 1796454029.7722197,
+    "ast_hash": "2db76c5be25a8fdcd5b31c5d94f38d2c",
+    "semantic_hash": "2db76c5be25a8fdcd5b31c5d94f38d2c"
+  },
+  "tools/editor_pista.html": {
+    "mtime": 1796453764.6621182,
+    "seen": 1796454029.7722201,
+    "ast_hash": "af39af20ccfd96b46eabdff8954464c9",
+    "semantic_hash": "af39af20ccfd96b46eabdff8954464c9"
+  }
+}

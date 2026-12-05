@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Editor de pistas · RIDER #20</title>
+<style>
+:root{--bg:#0e0f16;--panel:#161824;--panel2:#1d2030;--line:#2a2e44;--tx:#e9e9f2;--mut:#9aa0b8;--acc:#ff4fb3;--acc2:#8b3dff;--yel:#ffd21a;--red:#ff5a5a;--grn:#5ad18a}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--tx);font:13px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+button,select,input{font:inherit;color:inherit}
+button{background:var(--panel2);border:1px solid var(--line);border-radius:7px;padding:5px 10px;cursor:pointer}
+button:hover{border-color:var(--acc2)}
+button.pri{background:linear-gradient(90deg,var(--acc2),var(--acc));border:0;font-weight:700}
+button.sm{padding:2px 7px;font-size:12px}
+select,input[type=number],input[type=text]{background:#0b0c12;border:1px solid var(--line);border-radius:6px;padding:4px 6px}
+input[type=number]{width:62px}
+#app{display:grid;grid-template-columns:380px 1fr;grid-template-rows:48px 1fr;height:100vh}
+#top{grid-column:1/3;display:flex;align-items:center;gap:10px;padding:0 12px;border-bottom:1px solid var(--line);background:var(--panel)}
+#top h1{font-size:15px;margin:0 10px 0 0;letter-spacing:.5px}
+#top h1 b{color:var(--acc)}
+#top .sp{flex:1}
+#side{overflow:auto;border-right:1px solid var(--line);background:var(--panel);padding:10px}
+#main{display:grid;grid-template-rows:minmax(220px,42%) 1fr;min-height:0}
+#profWrap{position:relative;border-bottom:1px solid var(--line);min-height:0;display:flex;flex-direction:column}
+#profBar,#v3Bar{display:flex;gap:6px;align-items:center;padding:6px 10px;background:var(--panel);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.tabs button.on{background:var(--acc2);border-color:var(--acc2)}
+#prof{flex:1;width:100%;min-height:0;display:block;cursor:crosshair}
+#v3Wrap{position:relative;display:flex;flex-direction:column;min-height:0}
+#v3{flex:1;min-height:0;position:relative}
+#v3 canvas{display:block;width:100%;height:100%}
+#tip{position:absolute;pointer-events:none;background:#000c;border:1px solid var(--line);padding:3px 7px;border-radius:5px;font-size:12px;display:none;white-space:nowrap}
+h3{font-size:12px;text-transform:uppercase;letter-spacing:1px;color:var(--mut);margin:14px 0 6px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px}
+.grid label{display:flex;justify-content:space-between;align-items:center;gap:6px;color:var(--mut)}
+.ob{border:1px solid var(--line);border-radius:9px;margin:6px 0;background:var(--panel2)}
+.ob.sel{border-color:var(--yel);box-shadow:0 0 0 1px var(--yel) inset}
+.ob.err{border-color:var(--red)}
+.obh{display:flex;align-items:center;gap:6px;padding:6px 8px;cursor:pointer}
+.obh .n{background:#000;border-radius:5px;padding:1px 6px;font-weight:700;color:var(--yel);min-width:24px;text-align:center}
+.obh select{flex:1}
+.obb{padding:2px 8px 8px}
+.pr{display:grid;grid-template-columns:118px 1fr 62px;gap:6px;align-items:center;margin:3px 0}
+.pr span{color:var(--mut);font-size:12px}
+.pr input[type=range]{width:100%;accent-color:var(--acc)}
+.add{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0}
+.msg{border-radius:8px;padding:6px 8px;margin:6px 0;font-size:12px}
+.msg.e{background:#ff5a5a22;border:1px solid #ff5a5a88}
+.msg.ok{background:#5ad18a1c;border:1px solid #5ad18a66}
+.info{color:var(--mut);font-size:12px}
+.lg{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--mut)}
+.lg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+#modal{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;z-index:9}
+#modal .box{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;width:min(760px,94vw)}
+#modal textarea{width:100%;height:300px;background:#0b0c12;color:var(--tx);border:1px solid var(--line);border-radius:8px;font:12px/1.4 Consolas,monospace;padding:8px}
+details{margin:6px 0}summary{cursor:pointer;color:var(--mut)}
+.hint{position:absolute;left:10px;bottom:8px;font-size:11px;color:var(--mut);background:#0008;padding:3px 7px;border-radius:5px;pointer-events:none}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="top">
+    <h1>RIDER <b>#20</b> · Editor de pistas</h1>
+    <label class="info" title="Reemplaza lo que tienes; puedes deshacer">Cargar pista:</label><select id="trackSel"></select>
+    <button id="undo" title="Deshacer (Ctrl+Z)">↶ Deshacer</button>
+    <button id="redo" title="Rehacer (Ctrl+Y)">↷</button>
+    <span class="sp"></span>
+    <button id="imp">Importar</button>
+    <button id="exp" class="pri">Exportar para el juego</button>
+  </div>
+
+  <div id="side">
+    <div id="status"></div>
+    <details>
+      <summary>Cómo usar</summary>
+      <p class="info">1. Arriba elige la pista base (por ejemplo ROCK HILL).<br>2. En <b>Trazado</b> pon el largo de cada recta y las curvas (mídelo en Google Earth).<br>3. Elige una recta en las pestañas del perfil y edita sus obstáculos aquí, en orden. Cada número se cambia con la barra o escribiéndolo.<br>4. Carga una foto o un cuadro del video en <b>Imagen de referencia</b> para calcar el perfil.<br>5. Revisa en 3D (arrastra para girar, rueda para acercar, clic derecho para mover) o recórrela como piloto.<br>6. <b>Exportar para el juego</b> y pega el texto a la terminal o a Claude.</p>
+      <p class="info">Las medidas son en metros. El editor arma la pista con el mismo código que el juego, así que lo que ves es lo que vas a correr.</p>
+    </details>
+
+    <h3>Pista</h3>
+    <div class="grid">
+      <label>Nombre <input type="text" id="tName" style="width:150px"></label>
+      <label>Partidor PRO <select id="tStart"><option value="RAMP8">8 m</option><option value="RAMP10">10 m</option><option value="RAMP35">8 m corta</option></select></label>
+      <label id="amStartL">Partidor CHALLENGER <select id="tStartAm"><option value="RAMP5">5 m</option><option value="RAMP8">8 m</option></select></label>
+    </div>
+    <h3>Trazado (vista desde arriba)</h3>
+    <div class="grid">
+      <label>Recta 1 <input type="number" step="1" id="st0"></label>
+      <label>Recta 2 <input type="number" step="1" id="st1"></label>
+      <label>Recta 3 <input type="number" step="1" id="st2"></label>
+      <label>Recta final <input type="number" step="1" id="st3"></label>
+      <label title="Radio de la curva 1 (m)">Radio curva 1 <input type="number" step="0.5" id="rs0"></label>
+      <label title="Radio de la curva 2 (m)">Radio curva 2 <input type="number" step="0.5" id="rs1"></label>
+      <label title="Radio de la curva 3 (m)">Radio curva 3 <input type="number" step="0.5" id="rs2"></label>
+      <label title="Distancia desde la partida hasta la meta">Meta (m) <input type="number" step="1" id="tFin"></label>
+      <label>Peralte curva 1 (°) <input type="number" step="1" id="bk0"></label>
+      <label>Peralte curva 2 (°) <input type="number" step="1" id="bk1"></label>
+      <label>Peralte curva 3 (°) <input type="number" step="1" id="bk2"></label>
+      <label class="info" id="tLen"></label>
+    </div>
+    <div id="cjBox" style="margin-top:8px">
+      <label class="info" style="cursor:pointer"><input type="checkbox" id="cjOn"> <b>Curva 2 · salto PRO sobre el peralte</b> (el challenger va por dentro, sin salto)</label>
+      <div class="grid" style="margin-top:6px">
+        <label title="Dónde está el labio, en % del largo de la curva 2">Labio en (% curva) <input type="number" step="1" id="cjAt"></label>
+        <label>Alto del labio (m) <input type="number" step="0.05" id="cjH"></label>
+        <label title="Largo de la cara: 2,4–3,0 m con 1,8 m de alto da 31–37°">Cara (m) <input type="number" step="0.1" id="cjF"></label>
+        <label title="Bajada del aterrizaje, ya en la salida de la curva">Bajada aterrizaje (m) <input type="number" step="0.1" id="cjB"></label>
+        <label class="info" id="cjInfo" style="grid-column:1/3"></label>
+      </div>
+    </div>
+
+    <h3 id="obTitle">Obstáculos</h3>
+    <div class="info" id="obInfo"></div>
+    <label id="shareBox" class="info" style="display:none;margin:6px 0;cursor:pointer"><input type="checkbox" id="shareChk"> Esta recta es <b>igual en PRO y CHALLENGER</b> (se comparte)</label>
+    <div id="obList"></div>
+    <div class="add" id="addBar"></div>
+
+    <h3>Foto desde arriba (para calcar el trazado)</h3>
+    <div class="info">Una foto aérea o de Google Earth: se pone en el piso de la vista 3D, debajo de la pista. Muévela y gírala hasta que calce, y ajusta rectas y curvas encima.</div>
+    <input type="file" id="aerFile" accept="image/*">
+    <div id="aerCtl" style="display:none">
+      <div class="pr"><span>Opacidad</span><input type="range" id="aerOp" min="0" max="1" step="0.05" value="0.85"><span></span></div>
+      <div class="pr"><span>Ancho (m)</span><input type="range" id="aerW" min="40" max="600" step="1" value="200"><span></span></div>
+      <div class="pr"><span>Giro (°)</span><input type="range" id="aerRot" min="-180" max="180" step="0.5" value="0"><span></span></div>
+      <div class="pr"><span>Mover ↔ (m)</span><input type="range" id="aerX" min="-200" max="200" step="0.5" value="0"><span></span></div>
+      <div class="pr"><span>Mover ↕ (m)</span><input type="range" id="aerZ" min="-200" max="200" step="0.5" value="0"><span></span></div>
+      <button class="sm" id="aerFlip">Espejo</button> <button class="sm" id="aerDel">Quitar foto</button>
+    </div>
+
+    <h3>Imagen de referencia (de lado)</h3>
+    <input type="file" id="refFile" accept="image/*">
+    <div id="refCtl" style="display:none">
+      <div class="pr"><span>Opacidad</span><input type="range" id="refOp" min="0" max="1" step="0.05" value="0.5"><span></span></div>
+      <div class="pr"><span>Inicio (m)</span><input type="range" id="refX" min="-20" max="460" step="0.5" value="30"><span></span></div>
+      <div class="pr"><span>Ancho (m)</span><input type="range" id="refW" min="5" max="200" step="0.5" value="40"><span></span></div>
+      <div class="pr"><span>Subir / bajar</span><input type="range" id="refY" min="-6" max="6" step="0.05" value="0"><span></span></div>
+      <div class="pr"><span>Alto ×</span><input type="range" id="refH" min="0.2" max="3" step="0.05" value="1"><span></span></div>
+      <button class="sm" id="refDel">Quitar imagen</button>
+    </div>
+  </div>
+
+  <div id="main">
+    <div id="profWrap">
+      <div id="profBar">
+        <span class="tabs" id="lineSw"></span><span class="tabs" id="tabs"></span>
+        <span class="sp" style="flex:1"></span>
+        <label class="info">Altura ×</label><select id="exag"><option>1</option><option>2</option><option selected>3</option><option>5</option></select>
+        <span class="lg"><span><i style="background:#c98a55"></i>PRO</span><span id="lgOther"><i style="background:#4fd1ff"></i>CHALLENGER (la que no editas va punteada)</span><span><i style="background:#fff"></i>puntos del diseño</span><span><i style="background:var(--red)"></i>labio</span><span><i style="background:#555a70"></i>curva</span></span>
+      </div>
+      <canvas id="prof"></canvas>
+      <div id="tip"></div>
+    </div>
+    <div id="v3Wrap">
+      <div id="v3Bar">
+        <button id="camAll">Vista general</button>
+        <button id="camTop">Desde arriba</button>
+        <button id="camSel">Ver obstáculo</button>
+        <button id="camPil">Vista piloto</button>
+        <button id="play">▶ Recorrer</button>
+        <input type="range" id="pilS" min="0" max="450" step="0.1" value="0" style="width:220px;accent-color:var(--acc)">
+        <span class="info" id="pilLbl"></span>
+      </div>
+      <div id="v3"><div class="hint">Arrastra: girar · Rueda: acercar · Clic derecho o Shift: mover</div></div>
+    </div>
+  </div>
+</div>
+<div id="modal"><div class="box">
+  <h3 id="mTitle" style="margin-top:0">Exportar</h3>
+  <p class="info" id="mInfo"></p>
+  <textarea id="mText" spellcheck="false"></textarea>
+  <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:10px">
+    <button id="mCopy" class="pri">Copiar</button><button id="mOk" style="display:none" class="pri">Cargar</button><button id="mClose">Cerrar</button>
+  </div>
+</div></div>
+<script src="../vendor/three.min.js"></script>
+<script>
+(()=>{
+/* ====== datos y generador: copia fiel de makeTR() de src/game.js (mismo perfil, labios y trazado) ====== */
+const TRACKS={"papendal": {"name": "PAPENDAL", "date": "13-14 de junio de 2026", "R": 10, "bank": 26, "banks": null, "start": "RAMP8", "straights": [110, 85, 70, 75], "fin": 398, "prog": [[["to", 30], "D1", ["f", 4], "T1", ["f", 4], ["R", 3, 0.7, 9]], [["f", 6], "D3", ["f", 4], "SU", ["f", 4], ["R", 2, 0.7, 8]], [["f", 6], "T2", ["f", 4], "D2", ["f", 4]], [["f", 6], ["R", 4, 0.65, 6.5]]]}, "sarrians": {"name": "SARRIANS", "date": "6-7 de junio de 2026", "R": 11, "bank": 24, "banks": null, "start": "RAMP8", "straights": [105, 80, 75, 70], "fin": 400, "prog": [[["to", 30], "D2", ["f", 4], ["R", 2, 0.75, 10], ["f", 4], "D3"], [["f", 6], "T2", ["f", 4], "D1", ["f", 4], ["R", 1, 0.6, 8]], [["f", 6], "SU", ["f", 4], "T1", ["f", 4], ["R", 2, 0.65, 8]], [["f", 6], ["R", 4, 0.65, 6.5]]]}, "sakarya": {"name": "SAKARYA", "date": "3-4 de junio de 2023", "R": 10, "bank": 28, "banks": null, "start": "RAMP8", "straights": [115, 85, 75, 65], "fin": 402, "prog": [[["to", 30], "D1", ["f", 3], "SU", ["f", 4], ["R", 3, 0.7, 8]], [["f", 6], "D2", ["f", 4], "T2", ["f", 4], "D3"], [["f", 6], "T1", ["f", 4], ["R", 3, 0.7, 8], ["f", 3], "D2"], [["f", 6], ["R", 3, 0.6, 7]]]}, "santiago": {"name": "SANTIAGO DEL ESTERO", "date": "20-21 de septiembre de 2025", "R": 11, "bank": 24, "banks": null, "start": "RAMP8", "straights": [110, 80, 70, 75], "fin": 401, "prog": [[["to", 30], "D1", ["f", 4], ["R", 3, 0.75, 10], ["f", 3], "T1"], [["f", 6], "D3", ["f", 4], "D2", ["f", 4], ["R", 1, 0.6, 8]], [["f", 6], "SU", ["f", 4], "T2"], [["f", 6], ["R", 4, 0.65, 6.5]]]}, "rockhill": {"name": "ROCK HILL", "date": "Mundial 2024 · pista 2021", "R": 10, "bank": 26, "banks": [31, 28, 36], "start": "RAMP8", "straights": [107, 85, 100, 105], "fin": 451, "prog": [[["to", 30], "D1", ["f", 4], ["R", 2, 0.55, 6], ["f", 14], ["su", 2.1, 4.5, 3, 2.5, 1.5, 4, 8]], [["f", 4], ["su", 1.6, 4, 3.2, 1.9, 1.5, 3, 5], ["f", 3], "D3", ["bj", 1.8, 4.5, 4.5, 4]], [["f", 4], ["su", 1.7, 4.5, 2.5, 2.6, 1.8, 4, 5], ["f", 2], ["R", 1, 0.7, 7], ["R", 5, 1.2, 5], ["f", 4], "SU"], [["f", 4], ["R", 1, 0.6, 6], ["db", 1.2, 3.5, 2.3, 2.3, 3.5], ["R", 1, 0.6, 6], ["su", 1, 3, 1.5, 1.3, 1.5, 2.5, 3.5], ["R", 2, 0.6, 6]]]}, "rockhillam": {"name": "ROCK HILL AM", "date": "Mundial 2024 · pista 2021 · lado amateur", "R": 10, "bank": 26, "banks": [31, 28, 36], "start": "RAMP8", "straights": [107, 85, 100, 105], "fin": 451, "prog": [[["to", 30], ["tb", 1.4, 4, 5, 4], ["f", 5], ["R", 1, 0.5, 6], ["to", 80], ["su", 2.1, 4.5, 3, 2.5, 1.5, 4, 8]], [["f", 4], ["tb", 1.9, 4.5, 4, 5], ["R", 1, 0.5, 5], ["f", 2], ["db", 1.8, 4.2, 3.4, 3, 5], ["f", 3], ["su", 1.5, 4, 2.5, 2.2, 2, 6, 4]], [["f", 4], ["su", 1.8, 4.5, 2.5, 2.8, 2, 4, 6], ["f", 3], ["db", 1.7, 4, 3.2, 3, 5], ["f", 2], ["db", 1.3, 3.5, 2.5, 2.5, 4], ["f", 4], "SU"], [["f", 4], ["R", 1, 0.6, 6], ["db", 1.2, 3.5, 2.3, 2.3, 3.5], ["R", 1, 0.6, 6], ["su", 1, 3, 1.5, 1.3, 1.5, 2.5, 3.5], ["R", 2, 0.6, 6]]]}, "beijing": {"name": "PEKÍN 2008", "date": "22 de agosto de 2008", "R": 11, "bank": 22, "banks": null, "start": "RAMP8", "straights": [110, 80, 70, 65], "fin": 400, "prog": [[["to", 30], "D1", ["f", 4], ["R", 3, 0.75, 10], ["f", 3], "T1"], [["f", 6], "D3", ["f", 4], ["R", 2, 0.7, 10], ["f", 3], "D2"], [["f", 6], "SU", ["f", 4], "T2", ["f", 4], ["R", 1, 0.6, 8]], [["f", 6], ["R", 4, 0.65, 6.5]]]}, "london": {"name": "LONDRES 2012", "date": "10 de agosto de 2012", "R": 9, "bank": 28, "banks": null, "start": "RAMP8", "straights": [130, 95, 90, 75], "fin": 450, "prog": [[["to", 30], "D1", ["f", 4], "SU", ["f", 5], ["R", 3, 0.7, 8], ["f", 3], "D2"], [["f", 6], "T2", ["f", 5], ["R", 4, 0.65, 7], ["f", 4], "D3"], [["f", 6], "D2", ["f", 4], "T1", ["f", 5], ["R", 3, 0.75, 9]], [["f", 6], ["R", 5, 0.65, 6.5]]]}, "rio": {"name": "RÍO 2016", "date": "19 de agosto de 2016", "R": 11, "bank": 24, "banks": null, "start": "RAMP8", "straights": [112, 82, 60, 82.32], "fin": 402, "prog": [[["to", 30], "D1", ["to", 55], ["R", 3, 0.75, 10], ["f", 4], "T1"], [["f", 6], "SU", ["f", 5], ["R", 2, 0.7, 10], ["f", 3], "D2"], [["f", 6], "T2", ["f", 4], "D3", ["f", 4], ["R", 1, 0.6, 8]], [["f", 6], ["R", 5, 0.65, 6.5]]]}, "tokyo": {"name": "TOKIO 2020", "date": "30 de julio de 2021", "R": 10, "bank": 26, "banks": null, "start": "RAMP35", "straights": [115, 85, 75, 75], "fin": 400, "prog": [[["to", 26], "D1", ["f", 3], ["R", 2, 0.75, 10], ["f", 3], "T1", ["f", 3], "D2"], [["f", 6], "SU", ["f", 4], "D3", ["f", 4], ["R", 3, 0.7, 8]], [["f", 6], "T2", ["f", 4], "D2", ["f", 4], ["R", 2, 0.65, 8]], [["f", 5], ["R", 3, 0.6, 7]]]}, "paris": {"name": "PARÍS 2024", "date": "2 de agosto de 2024 · 20:00", "R": 10, "bank": 32, "banks": null, "start": "RAMP8", "straights": [100, 80, 75, 70], "fin": 385, "prog": [[["to", 29], "D2", ["f", 3], ["R", 3, 0.7, 7], ["f", 3], "D3"], [["f", 6], "T1", ["f", 3], ["R", 4, 0.65, 6.5], ["f", 3], "D2"], [["f", 6], "SU", ["f", 3], ["R", 3, 0.7, 7], ["f", 3], "T1"], [["f", 5], ["R", 4, 0.6, 6.5]]]}, "revo2012": {"name": "R.EVOLUTION 2012", "date": "24 de agosto de 2012", "R": 10, "bank": 26, "banks": null, "start": "RAMP10", "straights": [115, 85, 75, 70], "fin": 405, "prog": [[["to", 31], "BOX", ["f", 5], ["R", 3, 0.7, 8], ["f", 4], "D1"], [["f", 6], ["R", 5, 0.7, 6.5], ["f", 4], "D2"], [["f", 6], "SU", ["f", 4], "T2"], [["f", 6], "BIG"]]}, "revo2013": {"name": "R.EVOLUTION 2013", "date": "17 de agosto de 2013", "R": 10, "bank": 26, "banks": [26, 45, 26], "start": "RAMP10", "straights": [110, 85, 70, 60], "fin": 390, "prog": [[["to", 31], "GAP", ["f", 5], "TBL15"], [["f", 6], "SU", ["f", 4], ["R", 4, 0.7, 6.5], ["f", 4], "BOX"], [["f", 6], "D2", ["f", 4], "T1", ["f", 4]], [["f", 6], ["R", 2, 0.6, 7]]]}};
+const RAMPS={RAMP8:[[0,8],[5.05,8],[5.7,7.82],[9,6.3],[13,3.75],[17,1.6],[21,0.35],[24.5,0]],
+  RAMP10:[[0,10],[5.05,10],[5.7,9.78],[9,7.9],[13,4.75],[17,2.0],[21,0.45],[25.5,0]],
+  RAMP35:[[0,8],[5.05,8],[5.7,7.72],[8,6.05],[11,3.5],[14,1.4],[17,0.3],[19.5,0]],
+  RAMP5:[[0,5],[5.05,5],[5.7,4.86],[8.5,3.85],[11.5,2.3],[14.5,0.95],[17.5,0.22],[20,0]]};   // partidor amateur de 5 m (mismo perfil del juego, más bajo)
+const DS=0.05;
+const lerp=(a,b,t)=>a+(b-a)*t,clamp=(v,a,b)=>v<a?a:v>b?b:v,sstep=t=>{t=clamp(t,0,1);return t*t*(3-2*t);};
+const PRESET={D1:['db',2.0,4.5,4.4,3.4,6.5],D2:['db',1.7,4,3.5,2.8,4.5],D3:['db',1.8,4.2,3.4,3,5],BIG:['db',2.5,5,6,3.8,7],
+  T1:['tb',1.4,4,6,4.5],T2:['tb',2.0,4.5,3,7],TBL15:['tb',2.2,5,15,6.5],BOX:['tb',2.4,4.5,6,6],SU:['SU',1.5,4,1.8,2.0,2.0,5,6],GAP:['SU',2.4,5,7.0,3.0,1.5,6,8]};
+const PDESC={D1:'Doble grande (2,0 m)',D2:'Doble chica (1,7 m)',D3:'Doble mediana (1,8 m)',BIG:'Doble enorme (2,5 m)',T1:'Tabletop bajo (1,4 m)',T2:'Tabletop alto (2,0 m)',
+  TBL15:'Tabletop largo 15 m',BOX:'Caja (2,4 m)',SU:'Step-up estándar',GAP:'Step-up gigante'};
+const P_=(n,u,a,b,st,tip)=>({n,u,a,b,st,tip});
+const TYPES={
+  f:{name:'Plano',p:[P_('Largo','m',0.5,60,0.5,'Tramo plano')],def:[4]},
+  to:{name:'Plano hasta…',p:[P_('Hasta (desde la partida)','m',0,500,0.5,'Plano hasta esta distancia medida desde la partida')],def:[30]},
+  R:{name:'Rodillos',p:[P_('Cantidad','',1,12,1),P_('Alto','m',0.1,2.5,0.05),P_('Largo de cada uno','m',2,15,0.25)],def:[3,0.6,6]},
+  db:{name:'Doble',p:[P_('Alto del labio','m',0.3,3.5,0.05),P_('Cara (pie → labio)','m',1,10,0.1),P_('Hueco','m',0,10,0.1),P_('Aterrizaje','m',0.5,10,0.1),P_('Espalda (bajada)','m',0.5,15,0.1)],def:[1.8,4.2,3.4,3,5]},
+  tb:{name:'Tabletop',p:[P_('Alto','m',0.2,3.5,0.05),P_('Cara','m',1,10,0.1),P_('Meseta','m',0.5,20,0.1),P_('Espalda (bajada)','m',0.5,15,0.1)],def:[1.4,4,6,4.5]},
+  su:{name:'Step-up',p:[P_('Alto del labio','m',0.3,3.5,0.05),P_('Cara','m',1,10,0.1),P_('Hueco','m',0,10,0.1),P_('Alto de la meseta','m',0.3,4,0.05),P_('Subida a la meseta','m',0.5,6,0.1),P_('Meseta','m',0.5,15,0.1),P_('Espalda (bajada)','m',0.5,15,0.1)],def:[1.6,4,2.5,2,1.8,4,5]},
+  d2:{name:'Doble (aterrizaje propio)',p:[P_('Alto del labio','m',0.3,3.5,0.05),P_('Cara (pie → labio)','m',1,8,0.1),P_('Hueco (labio → aterrizaje)','m',0,12,0.1),P_('Aterrizaje (subida)','m',0.5,8,0.1),P_('Alto del aterrizaje','m',0.3,3.5,0.05),P_('Espalda (bajada)','m',0.5,10,0.1)],def:[1.8,2.4,6.6,2.5,1.6,2.5]},
+  tr:{name:'Triple (saltos encadenados)',p:[P_('Cantidad de saltos','',2,5,1),P_('Alto del labio','m',0.3,3.5,0.05),P_('Cara','m',1,6,0.05),P_('Hueco','m',0,6,0.05),P_('Aterrizaje (subida)','m',0.3,6,0.05),P_('Alto del aterrizaje','m',0.3,3.5,0.05),P_('Espalda','m',0.2,6,0.01)],def:[3,1.7,2,1.6,1,1.55,0.73]},
+  sx:{name:'Step-up sin hueco',p:[P_('Alto del labio','m',0.3,3,0.05),P_('Cara','m',1,6,0.1),P_('Hueco','m',0,0.5,0.05),P_('Subida a la meseta','m',0.5,8,0.1),P_('Meseta','m',0.5,12,0.1),P_('Alto de la meseta','m',0.5,3.5,0.05),P_('Espalda (bajada)','m',0.5,10,0.1)],def:[1.3,2.2,0.4,4.4,4.6,2,3.4]},
+  bj:{name:'Salto a la curva',p:[P_('Alto del labio','m',0.3,3.5,0.05),P_('Cara','m',1,10,0.1),P_('Hueco','m',0,10,0.1),P_('Aterrizaje en la curva','m',0.5,10,0.1)],def:[1.8,4.5,4.5,4]},
+  P:{name:'Predefinido',p:[],def:[]}};
+const TYPE_ORDER=['f','to','R','db','d2','tr','tb','su','sx','bj','P'];
+
+function buildRaw(cfg){
+  const errs=[],RS=cfg.Rs||[cfg.R,cfg.R,cfg.R],st=cfg.straights,FIN=cfg.fin;
+  const segs=[[st[0],0,0],[Math.PI*RS[0],1,RS[0]],[st[1],0,0],[Math.PI*RS[1],-1,RS[1]],[st[2],0,0],[Math.PI*RS[2],1,RS[2]],[st[3],0,0]];
+  const B=[0];for(const s of segs)B.push(B[B.length-1]+s[0]);
+  const END=B[B.length-1],N=Math.ceil(END/DS)+2;
+  const pts=RAMPS[cfg.start].map(x=>x.slice());let cur=pts[pts.length-1][0];
+  const P=(s,h)=>pts.push([s,h]);const spans=[];let curOb=null;
+  const E=(m,kind,rk)=>errs.push({k:curOb?curOb.k:null,i:curOb?curOb.i:null,msg:m,kind:kind||'fatal',rk});
+  const flatTo=s=>{if(s<cur-1e-6){E('Se encima con lo anterior: empieza en '+s.toFixed(1)+' m pero lo anterior llega a '+cur.toFixed(1)+' m');return;}cur=s;P(cur,0);};
+  const flat=L=>flatTo(cur+L);
+  const dbl=(H,face,gap,land,back)=>{const lip=cur+face;P(lip,H);P(lip+0.6,H*0.94);P(lip+0.6+gap,H*0.32);P(lip+0.6+gap+land,H);P(lip+1.2+gap+land,H*0.96);cur=lip+1.2+gap+land+back;P(cur,0);};
+  const table=(H,face,top,back)=>{P(cur+face,H);P(cur+face+top,H);cur+=face+top+back;P(cur,0);};
+  const rollers=(n,H,len)=>{for(let i=0;i<n;i++){for(let k=1;k<=10;k++)P(cur+len*k/10,H*0.5*(1-Math.cos(2*Math.PI*k/10)));cur+=len;}};
+  const stepUp=(H1,face,gap,H2,climb,top,back)=>{const lip=cur+face;P(lip,H1);P(lip+0.6,H1*0.94);P(lip+0.6+gap,H1*0.55);P(lip+0.6+gap+climb,H2);P(lip+0.6+gap+climb+top,H2);cur=lip+0.6+gap+climb+top+back;P(cur,0);};
+  const dbl2=(H,face,gap,land,H2,back)=>{const lip=cur+face;P(lip,H);P(lip+gap*0.18,H*0.82);P(lip+gap*0.5,H*0.3);P(lip+gap,H2*0.3);P(lip+gap+land,H2);cur=lip+gap+land+back;P(cur,0);};
+  const triple=(n,H,face,gap,land,H2,back)=>{for(let i=0;i<n;i++)dbl2(H,face,gap,land,H2,back);};
+  const stepX=(H1,face,gap,climb,top,H2,back)=>{const lip=cur+face;P(lip,H1);if(gap>0.05)P(lip+gap,H1*0.92);P(lip+gap+climb,H2);P(lip+gap+climb+top,H2);cur=lip+gap+climb+top+back;P(cur,0);};
+  const trans=(H,face)=>{P(cur+face*0.45,H*0.22);P(cur+face*0.75,H*0.58);};
+  let bjK=-1;const BJ=[],CJ=[];const bermJump=(k,H,face,gap,land)=>{const lip=B[2*k+1]-land-gap-0.6;if(lip-face<cur){E('El salto a la curva no cabe: falta '+(cur-(lip-face)).toFixed(1)+' m en la recta','recta',k);return;}flatTo(lip-face);trans(H,face);
+    P(lip,H);P(lip+0.6,H*0.94);P(lip+1.4,0.1);P(lip+gap-0.2,0.1);P(lip+0.6+gap,H*0.8);cur=lip+0.6+gap+land;P(cur,0);bjK=k;BJ.push([k,lip+1.4,lip+gap-0.2]);};
+  const OB={GAP:()=>stepUp(2.4,5,7.0,3.0,1.5,6,8),TBL15:()=>table(2.2,5,15,6.5),BOX:()=>table(2.4,4.5,6,6),BIG:()=>dbl(2.5,5,6,3.8,7),D1:()=>dbl(2.0,4.5,4.4,3.4,6.5),D2:()=>dbl(1.7,4,3.5,2.8,4.5),D3:()=>dbl(1.8,4.2,3.4,3,5),T1:()=>table(1.4,4,6,4.5),T2:()=>table(2.0,4.5,3,7),SU:()=>stepUp(1.5,4,1.8,2.0,2.0,5,6)};
+  const autoStart=[];
+  cfg.prog.forEach((ops,k)=>{curOb={k,i:null};if(k>0){const lead=k===1?20:k===2?15:8;autoStart[k]=B[2*k]+lead-6;flatTo(Math.max(cur,B[2*k]+lead-6));}else autoStart[k]=cur;
+    ops.forEach((op,i)=>{curOb={k,i};const s0=cur;
+      if(typeof op==='string')OB[op]();else if(op[0]==='f')flat(op[1]);else if(op[0]==='to')flatTo(op[1]);else if(op[0]==='R')rollers(op[1],op[2],op[3]);else if(op[0]==='su'){trans(op[1],op[2]);stepUp(...op.slice(1));}else if(op[0]==='bj'){if(k===3)E('El salto a la curva solo va al final de las rectas 1, 2 o 3');else{if(i!==ops.length-1)E('El salto a la curva tiene que ser el último obstáculo de la recta');bermJump(k,...op.slice(1));}}else if(op[0]==='db')dbl(...op.slice(1));else if(op[0]==='tb')table(...op.slice(1));else if(op[0]==='d2')dbl2(...op.slice(1));else if(op[0]==='tr')triple(...op.slice(1));else if(op[0]==='sx')stepX(...op.slice(1));
+      spans.push({k,i,s0,s1:cur});});
+    curOb={k,i:null};
+    if(k<3){if(cur>B[2*k+1]+1e-6)E('Los obstáculos de la recta '+(k+1)+' se pasan '+(cur-B[2*k+1]).toFixed(1)+' m dentro de la curva '+(k+1),'recta',k);
+      else if(bjK!==k&&B[2*k+1]-cur<5)E('El último obstáculo de la recta '+(k+1)+' queda a '+(B[2*k+1]-cur).toFixed(1)+' m de la curva (mínimo 5 m)','recta',k);
+      if(cur<=B[2*k+1]+1e-6){flatTo(B[2*k+1]);const cj=cfg.cj;
+        if(cj&&cj.on&&cj.curve===k+1){const c0=B[2*k+1],c1=B[2*k+2],lip=c0+cj.at*(c1-c0),top=c1-1;   // labio sobre el peralte, vuelo y aterrizaje en la salida de la curva
+          if(lip-cj.face<cur+1||top-lip<3)E('El salto de la curva '+(k+2)+' no cabe: mueve el labio','fatal');
+          else{flatTo(lip-cj.face);P(lip,cj.H);P(lip+0.5,cj.H*0.88);P(lip+1.3,0.1);P(top-1.6,0.1);P(top,cj.H*0.8);cur=top+cj.back;P(cur,0);CJ.push([k+1,lip,top]);}}
+        if(cur<B[2*k+2])flatTo(B[2*k+2]);}else{cur=B[2*k+2];P(cur,0);}}
+    else{if(FIN-cur<12)E('El último obstáculo queda a '+(FIN-cur).toFixed(1)+' m de la meta (mínimo 12 m)','meta');if(cur<END)flatTo(END);}});
+  pts.sort((a,b)=>a[0]-b[0]);
+  const raw=new Float32Array(N);let j=0;
+  for(let i=0;i<N;i++){const s=i*DS;while(j<pts.length-2&&pts[j+1][0]<=s)j++;const a=pts[j],b=pts[j+1];const t=b[0]>a[0]?clamp((s-a[0])/(b[0]-a[0]),0,1):0;raw[i]=a[1]+(b[1]-a[1])*t;}
+  const box=(src,r)=>{const o=new Float32Array(N);const g=i=>src[clamp(i,0,N-1)];let acc=0;for(let i=-r;i<=r;i++)acc+=g(i);for(let i=0;i<N;i++){o[i]=acc/(2*r+1);acc+=g(i+r+1)-g(i-r);}return o;};
+  const H=box(box(raw,11),11);
+  const D1=new Float32Array(N),D2=new Float32Array(N);
+  for(let i=0;i<N;i++)D1[i]=(H[Math.min(N-1,i+1)]-H[Math.max(0,i-1)])/(2*DS);
+  for(let i=0;i<N;i++)D2[i]=(D1[Math.min(N-1,i+1)]-D1[Math.max(0,i-1)])/(2*DS);
+  const X=new Float32Array(N),Z=new Float32Array(N),PS=new Float32Array(N),DIR=new Int8Array(N),BK=new Float32Array(N);
+  let x=0,z=0,psi=0,si=0;
+  const KR=new Float32Array(N);{let sj=0;for(let i=0;i<N;i++){const s=i*DS;while(sj<segs.length-1&&s>=B[sj+1])sj++;KR[i]=segs[sj][1]?segs[sj][1]/segs[sj][2]:0;}}
+  const K=box(box(KR,70),70);
+  for(let i=0;i<N;i++){const s=i*DS;while(si<segs.length-1&&s>=B[si+1])si++;const dir=segs[si][1];
+    X[i]=x;Z[i]=z;PS[i]=psi;DIR[i]=dir;
+    if(dir){const a=s-B[si],L=segs[si][0];const bm=cfg.banks[(si-1)>>1]*Math.PI/180;BK[i]=bm*(0.86+0.24*sstep((a/L-0.3)/0.45))*sstep(a/9)*sstep((L-a)/9);}
+    const pm=psi-K[i]*DS*0.5;x+=Math.cos(pm)*DS;z+=Math.sin(pm)*DS;psi-=K[i]*DS;}
+  const lips=[];
+  for(let i=20;i<N-20;i++){if(i*DS<25)continue;if(D2[i]<-0.35&&H[i]>0.4&&D1[i]>-0.15){let m=true;for(let k=-10;k<=10;k++)if(D2[i+k]<D2[i]){m=false;break;}if(m&&(!lips.length||i*DS-lips[lips.length-1]>2))lips.push(i*DS);}}
+  const sb=RAMPS[cfg.start][RAMPS[cfg.start].length-1][0],HW=new Float32Array(N);
+  for(let i=0;i<N;i++){const s=i*DS;let w;if(s<sb)w=5;else if(s<B[1])w=5-(s-sb)/(B[1]-sb);else if(s<B[2])w=4;else if(s<B[3])w=4-0.5*sstep((s-B[2])/15);else if(s<B[4])w=3.5-0.25*(s-B[3])/(B[4]-B[3]);else w=3.25;HW[i]=w;}
+  const samp=(A,s)=>{let f=s/DS;if(f<=0)return A[0];if(f>=N-1)return A[N-1];const i=f|0,t=f-i;return A[i]+(A[i+1]-A[i])*t;};
+  const idx=s=>clamp(Math.round(s/DS),0,N-1);
+  const rise=(s,u)=>{const d=DIR[idx(s)];if(!d)return 0;const hw=samp(HW,s),q=hw-d*u;return Math.tan(samp(BK,s))*(0.55*q+0.225*q*q/(2*hw));};
+  return{BJ,CJ,B,END,N,H,raw,X,Z,PS,DIR,BK,HW,lips,errs,spans,pts,autoStart,FIN,samp,idx,rise,segs};
+}
+
+// igual que el juego: si un obstáculo no cabe, alarga la recta 4 m (o la meta 3 m) y vuelve a armar; deja ≥36 m de frenado tras la meta
+function build(cfg){const st0=cfg.straights.slice(),fin0=cfg.fin,add=[0,0,0,0];let fa=0,last=null;
+  for(let it=0;it<40;it++){const c=Object.assign({},cfg,{straights:st0.map((v,i)=>v+add[i]),fin:fin0+add[0]+add[1]+add[2]+fa});
+    const tot=c.straights.reduce((a,b)=>a+b,0)+Math.PI*(c.Rs?c.Rs[0]+c.Rs[1]+c.Rs[2]:3*c.R);if(tot-c.fin<36){add[3]+=Math.ceil(36-(tot-c.fin));continue;}
+    const r=buildRaw(c);last=r;const e=r.errs[0];
+    if(!e){r.adj={add,fa,straights:c.straights,fin:c.fin,changed:add.some(v=>v)||fa>0};r.errs=[];return r;}
+    if(e.kind==='recta'){add[e.rk]+=4;continue;}if(e.kind==='meta'){fa+=3;add[3]+=3;continue;}
+    r.errs=r.errs.filter(x=>x.kind==='fatal');r.adj=null;return r;}
+  last.errs=[{k:null,i:null,msg:'No se pudo armar la pista ni alargando las rectas: hay demasiados obstáculos.',kind:'fatal'}];last.adj=null;return last;}
+
+// Rock Hill: las dos líneas comparten trazado; si una necesita alargar una recta, se alarga para las dos (como en el juego)
+let TP=null,TC=null;   // TP = línea PRO (la pista principal en 3D), TC = línea CHALLENGER (carril aparte)
+function buildPair(){const base={cj:S.cj,start:S.start,startAm:S.startAm,R:S.R,Rs:S.Rs,fin:S.fin,straights:S.straights,banks:S.banks};
+  if(!S.am){const r=build(Object.assign({},base,{prog:S.prog}));TP=r;TC=null;return[r,null];}
+  let st=S.straights.slice(),fin=S.fin,rP,rA;
+  for(let it=0;it<6;it++){rP=build(Object.assign({},base,{straights:st,fin,prog:progOf('pro')}));rA=build(Object.assign({},base,{cj:null,start:S.startAm||S.start,straights:st,fin,prog:progOf('am')}));
+    if(!rP.adj||!rA.adj)break;const ms=rP.adj.straights.map((v,i)=>Math.max(v,rA.adj.straights[i])),mf=Math.max(rP.adj.fin,rA.adj.fin);
+    if(ms.every((v,i)=>v===rP.adj.straights[i]&&v===rA.adj.straights[i])&&mf===rP.adj.fin&&mf===rA.adj.fin)break;st=ms;fin=mf;}
+  for(const r of [rP,rA])if(r.adj){r.adj.add=r.adj.straights.map((v,i)=>v-S.straights[i]);r.adj.changed=r.adj.add.some(v=>v)||r.adj.fin!==S.fin;}
+  for(const e of rA.errs)e.am=true;
+  TP=rP;TC=rA;return line==='am'?[rA,rP]:[rP,rA];}
+
+/* ====== estado ====== */
+const cloneP=p=>JSON.parse(JSON.stringify(p));
+// Propuesta Rock Hill · Mundial 2024 (pedido de Rider): dos partidores (8 m PRO y 5 m CHALLENGER) y carriles separados en las rectas 1, 2 y 3.
+// Curva 1 más grande para que el challenger la tome por dentro (PRO sale a la derecha, challenger a la izquierda). En la curva 2 los PRO saltan
+// por encima de la curva challenger y caen en la curva que lleva a la recta 3 PRO; el challenger de la recta 3 va aparte hasta la curva 3. La recta final es la de siempre.
+// Recta 2 (plan de Rider, hojas ZONA PRO / ZONA CHALLENGER): medidas exactas, metros desde la salida de la curva 1 (el juego deja 14 m planos solo).
+const R2_PRO=[['f',6],['d2',1.8,2.4,6.6,2.5,1.6,2.5],['f',7],['tr',3,1.7,2.0,1.6,1.0,1.55,0.7333],['f',7],['sx',1.3,2.2,0.4,4.4,4.6,2.0,3.4]];   // + 6 m planos hasta la curva 2
+const R2_CH=[['f',7],['d2',1.2,1.8,5.2,2.5,1.1,2.5],['f',8],['tb',1.0,1.8,6.4,3.8],['f',8],['d2',1.2,1.8,7.2,2.5,1.1,2.5]];                   // + 10 m planos hasta la curva 2
+const CJ24={on:true,curve:2,at:0.75,H:1.8,face:2.7,back:4};   // salto PRO sobre el peralte de la curva 2
+function toV4(o){o.prog[1]=cloneP(R2_PRO);o.am=o.am||[[],[],[]];o.am[1]=cloneP(R2_CH);o.amShare=o.amShare||[false,false,false];o.amShare[1]=false;o.cj=Object.assign({},CJ24);o.v=4;return o;}
+function rh24(){const t=TRACKS.rockhill,a=TRACKS.rockhillam?TRACKS.rockhillam.prog:t.prog;return toV4({v:3,id:'rh24',name:'ROCK HILL',start:'RAMP8',startAm:'RAMP5',R:10,Rs:[16,14,10],fin:486,straights:[107,85,100,108],banks:[31,28,36],
+  prog:cloneP(t.prog),amShare:[false,false,false],am:cloneP(a.slice(0,3))});}
+function cfgFrom(id){if(id==='rh24')return rh24();if(id==='rockhillam')id='rockhill';const t=TRACKS[id];return{v:4,id,startAm:t.start,amShare:[false,false,false],am:id==='rockhill'&&TRACKS.rockhillam?cloneP(TRACKS.rockhillam.prog.slice(0,3)):null,name:t.name,start:t.start,R:t.R,Rs:[t.R,t.R,t.R],fin:t.fin,straights:t.straights.slice(),
+  banks:t.banks?t.banks.slice():[Math.min(45,t.bank+5),t.bank,t.bank],prog:cloneP(t.prog)};}
+let S=null,sel={k:0,i:0},view=0,TRK=null,TRK2=null,line='pro',hist=[],fut=[];
+const shared=k=>!S.am||k>=3||!!(S.amShare&&S.amShare[k]);   // la recta final siempre es la misma; las otras, según 'Igual que PRO'
+const OPS=k=>line==='am'&&!shared(k)?S.am[k]:S.prog[k];
+const progOf=l=>l==='am'&&S.am?[0,1,2,3].map(k=>shared(k)?S.prog[k]:S.am[k]):S.prog;
+try{const raw=localStorage.getItem('rider20_editor'),sv=JSON.parse(raw||'null');if(sv&&sv.v===3&&sv.id==='rh24'&&sv.am)toV4(sv);if(sv&&sv.v!==4&&raw)localStorage.setItem('rider20_editor_prev',raw);if(sv&&sv.v===4&&sv.prog&&sv.prog.length===4){S=sv;if(S.am&&S.am.length>3)S.am=S.am.slice(0,3);}}catch(e){}
+if(S&&!S.Rs)S.Rs=[S.R,S.R,S.R];
+if(S&&S.id==='rockhill'&&!S.am&&TRACKS.rockhillam)S.am=cloneP(TRACKS.rockhillam.prog.slice(0,3));
+if(!S)S=rh24();
+const save=()=>{try{localStorage.setItem('rider20_editor',JSON.stringify(S));}catch(e){}};
+function snap(){hist.push(JSON.stringify(S));if(hist.length>80)hist.shift();fut=[];}
+function undo(){if(!hist.length)return;fut.push(JSON.stringify(S));S=JSON.parse(hist.pop());fixSel();refreshAll();}
+function redo(){if(!fut.length)return;hist.push(JSON.stringify(S));S=JSON.parse(fut.pop());fixSel();refreshAll();}
+function fixSel(){if(!S.am)line='pro';sel.k=clamp(sel.k,0,3);const L=OPS(sel.k).length;sel.i=L?clamp(sel.i,0,L-1):-1;}
+
+/* ====== UI de la izquierda ====== */
+const $=id=>document.getElementById(id);
+const fmt=v=>(Math.round(v*100)/100).toString().replace('.',',');
+const tSel=$('trackSel');
+{const o=document.createElement('option');o.value='rh24';o.textContent='ROCK HILL · Mundial 2024 (PRO + CHALLENGER)';tSel.appendChild(o);}
+for(const id in TRACKS){if(id==='rockhillam')continue;const o=document.createElement('option');o.value=id;o.textContent=TRACKS[id].name+(TRACKS[id].date?' · '+TRACKS[id].date:'');tSel.appendChild(o);}
+tSel.value=S.id==='rh24'||TRACKS[S.id]?S.id:'rh24';
+tSel.onchange=()=>{snap();S=cfgFrom(tSel.value);sel={k:0,i:0};refreshAll();};
+function bindNum(id,get,set){const el=$(id);el.onchange=()=>{const v=parseFloat(el.value);if(!isFinite(v))return;snap();set(v);refreshAll();};return()=>{el.value=get();};}
+const binders=[
+  bindNum('st0',()=>S.straights[0],v=>S.straights[0]=clamp(v,40,200)),bindNum('st1',()=>S.straights[1],v=>S.straights[1]=clamp(v,30,200)),
+  bindNum('st2',()=>S.straights[2],v=>S.straights[2]=clamp(v,30,200)),bindNum('st3',()=>S.straights[3],v=>S.straights[3]=clamp(v,30,200)),
+  bindNum('rs0',()=>S.Rs[0],v=>S.Rs[0]=clamp(v,5,30)),bindNum('rs1',()=>S.Rs[1],v=>S.Rs[1]=clamp(v,5,30)),bindNum('rs2',()=>S.Rs[2],v=>S.Rs[2]=clamp(v,5,30)),bindNum('tFin',()=>S.fin,v=>S.fin=clamp(v,100,800)),
+  bindNum('cjAt',()=>S.cj?Math.round(S.cj.at*100):75,v=>{S.cj=S.cj||{on:true,curve:2,at:0.75,H:1.8,face:2.7,back:4};S.cj.at=clamp(v,40,92)/100;}),bindNum('cjH',()=>S.cj?S.cj.H:1.8,v=>{S.cj&&(S.cj.H=clamp(v,0.5,3));}),bindNum('cjF',()=>S.cj?S.cj.face:2.7,v=>{S.cj&&(S.cj.face=clamp(v,1,8));}),bindNum('cjB',()=>S.cj?S.cj.back:4,v=>{S.cj&&(S.cj.back=clamp(v,1,8));}),
+  bindNum('bk0',()=>S.banks[0],v=>S.banks[0]=clamp(v,0,45)),bindNum('bk1',()=>S.banks[1],v=>S.banks[1]=clamp(v,0,45)),bindNum('bk2',()=>S.banks[2],v=>S.banks[2]=clamp(v,0,45))];
+$('tName').onchange=e=>{snap();S.name=e.target.value.toUpperCase();save();};
+$('tStart').onchange=e=>{snap();S.start=e.target.value;refreshAll();};
+$('cjOn').onchange=e=>{snap();S.cj=S.cj||{curve:2,at:0.75,H:1.8,face:2.7,back:4};S.cj.on=e.target.checked;refreshAll();};
+$('tStartAm').onchange=e=>{snap();S.startAm=e.target.value;refreshAll();};
+
+const STR_NAMES=['Recta 1','Recta 2','Recta 3','Recta final'];
+function opType(op){return typeof op==='string'?'P':op[0];}
+function newOp(t){if(t==='P')return'D3';if(t==='to'){const sp=TRK&&TRK.spans.filter(s=>s.k===sel.k);return['to',Math.round(((sp&&sp.length?sp[sp.length-1].s1:30)+4)*2)/2];}return[t,...TYPES[t].def];}
+
+function renderList(){
+  const k=sel.k,ops=OPS(k),L=$('obList');L.innerHTML='';
+  {const box=$('shareBox');box.style.display=S.am&&k<3?'block':'none';$('shareChk').checked=shared(k);
+   $('shareChk').onchange=e=>{snap();S.amShare=S.amShare||[false,false,false];S.amShare[k]=e.target.checked;if(!e.target.checked&&(!S.am[k]||!S.am[k].length))S.am[k]=cloneP(S.prog[k]);refreshAll();};}
+  $('obTitle').innerHTML='Obstáculos · '+STR_NAMES[k]+(S.am?' · <span style="color:'+(line==='am'&&k<3?'#4fd1ff':'#e0a46c')+'">'+(shared(k)?'compartida (PRO y CHALLENGER)':line==='am'?'línea CHALLENGER':'línea PRO')+'</span>':'');
+  if(TRK){const a=TRK.B[2*k],b=TRK.B[2*k+1],sp=TRK.spans.filter(s=>s.k===k),end=sp.length?sp[sp.length-1].s1:TRK.autoStart[k];
+    $('obInfo').innerHTML=(k===0?'Empieza al pie de la rampa ('+fmt(TRK.autoStart[0])+' m).':'El juego deja '+(k===1?14:k===2?9:2)+' m planos al salir de la curva.')+' Usado: <b>'+fmt(end-a)+'</b> de '+fmt(b-a)+' m'+(k<3&&b-end>0.05?' (+'+fmt(b-end)+' m planos hasta la curva = '+fmt(b-a)+')':'')+(k===3?' · meta en '+fmt(TRK.FIN-a)+' m de la recta':'')+'.';}
+  ops.forEach((op,i)=>{const t=opType(op),d=document.createElement('div');d.className='ob'+(i===sel.i?' sel':'')+(TRK&&TRK.errs.some(e=>e.k===k&&e.i===i)?' err':'');
+    const h=document.createElement('div');h.className='obh';
+    h.innerHTML='<span class="n">'+(i+1)+'</span>';
+    const ts=document.createElement('select');for(const tt of TYPE_ORDER){const o=document.createElement('option');o.value=tt;o.textContent=TYPES[tt].name;ts.appendChild(o);}ts.value=t;
+    ts.onclick=e=>e.stopPropagation();ts.onmousedown=e=>{e.stopPropagation();if(sel.i!==i){e.preventDefault();sel.i=i;renderList();drawProf();colorize();}};ts.onchange=()=>{snap();ops[i]=newOp(ts.value);sel.i=i;refreshAll();};h.appendChild(ts);
+    const mk=(lbl,tit,fn)=>{const b=document.createElement('button');b.className='sm';b.textContent=lbl;b.title=tit;b.onclick=e=>{e.stopPropagation();fn();};h.appendChild(b);};
+    mk('↑','Subir',()=>{if(i>0){snap();[ops[i-1],ops[i]]=[ops[i],ops[i-1]];sel.i=i-1;refreshAll();}});
+    mk('↓','Bajar',()=>{if(i<ops.length-1){snap();[ops[i+1],ops[i]]=[ops[i],ops[i+1]];sel.i=i+1;refreshAll();}});
+    mk('⧉','Duplicar',()=>{snap();ops.splice(i+1,0,cloneP(op));sel.i=i+1;refreshAll();});
+    mk('✕','Borrar',()=>{snap();ops.splice(i,1);fixSel();refreshAll();});
+    h.onclick=()=>{sel.i=i;renderList();drawProf();colorize();};
+    d.appendChild(h);
+    if(i===sel.i){const bd=document.createElement('div');bd.className='obb';
+      if(t==='P'){const ps=document.createElement('select');for(const p in PRESET){const o=document.createElement('option');o.value=p;o.textContent=p+' · '+PDESC[p];ps.appendChild(o);}ps.value=op;
+        ps.onchange=()=>{snap();ops[i]=ps.value;refreshAll();};bd.appendChild(ps);
+        const cv=document.createElement('button');cv.className='sm';cv.style.marginLeft='6px';cv.textContent='Hacer editable';cv.title='Convierte el predefinido en un obstáculo con medidas propias';
+        cv.onclick=()=>{snap();const p=PRESET[op];ops[i]=p[0]==='SU'?['su',...p.slice(1)]:p.slice();refreshAll();};bd.appendChild(cv);
+        if(PRESET[op][0]==='SU')bd.insertAdjacentHTML('beforeend','<div class="info" style="margin-top:4px">Al hacerlo editable, el step-up gana una cara con transición (como en Rock Hill) y cambia un poco la forma.</div>');}
+      else TYPES[t].p.forEach((pp,j)=>{const r=document.createElement('div');r.className='pr';r.title=pp.tip||'';
+        const lb=document.createElement('span');lb.textContent=pp.n+(pp.u?' ('+pp.u+')':'');
+        const rg=document.createElement('input');rg.type='range';rg.min=pp.a;rg.max=Math.max(pp.b,op[j+1]);rg.step=pp.st;rg.value=op[j+1];
+        const nm=document.createElement('input');nm.type='number';nm.step=pp.st;nm.value=op[j+1];
+        let snapped=false;
+        const setv=(v,live)=>{if(!isFinite(v))return;if(!snapped){snap();snapped=true;}if(pp.st===1)v=Math.round(v);ops[i][j+1]=Math.round(v*1000)/1000;nm.value=ops[i][j+1];if(+rg.value!==v)rg.value=v;update(live);};
+        rg.oninput=()=>setv(parseFloat(rg.value),true);rg.onchange=()=>{snapped=false;setv(parseFloat(rg.value),false);};
+        nm.onchange=()=>{snapped=false;setv(parseFloat(nm.value),false);};
+        r.append(lb,rg,nm);bd.appendChild(r);});
+      if(TRK)for(const e of TRK.errs)if(e.k===k&&e.i===i)bd.insertAdjacentHTML('beforeend','<div class="msg e">'+e.msg+'</div>');
+      const spn=TRK&&TRK.spans.find(s=>s.k===k&&s.i===i);if(spn)bd.insertAdjacentHTML('beforeend','<div class="info">Ocupa de '+fmt(spn.s0-TRK.B[2*k])+' a '+fmt(spn.s1-TRK.B[2*k])+' m de la recta ('+fmt(spn.s1-spn.s0)+' m).</div>');
+      d.appendChild(bd);}
+    L.appendChild(d);});
+  const A=$('addBar');A.innerHTML='';
+  for(const t of ['f','R','db','d2','tr','tb','su','sx','bj','P','to']){const b=document.createElement('button');b.className='sm';b.textContent='+ '+TYPES[t].name;
+    b.onclick=()=>{snap();const at=sel.i<0?ops.length:sel.i+1;ops.splice(at,0,newOp(t));sel.i=at;refreshAll();};A.appendChild(b);}
+}
+function renderStatus(){const st=$('status');const errs=TRK.errs.concat(TRK2?TRK2.errs:[]);let h='';const lw=laneCheck();const LN=e=>S.am&&e.k!=null&&e.k<3?(e.am?'CHALLENGER · ':'PRO · '):'';
+  if(errs.length)h='<div class="msg e"><b>'+errs.length+' problema'+(errs.length>1?'s':'')+'</b> (el juego no podría armar la pista así):<br>'+errs.map(e=>'• '+LN(e)+(e.k!=null?STR_NAMES[e.k]+(e.i!=null?', obstáculo '+(e.i+1):'')+': ':'')+e.msg).join('<br>')+'</div>';
+  else{h='<div class="msg ok">La pista se arma bien'+(S.am?' (las dos líneas)':'')+' · '+TRK.lips.length+' labios · largo total '+fmt(TRK.END)+' m · meta en '+fmt(TRK.adj.fin)+' m</div>';
+    if(TRK.adj.changed){const A=TRK.adj,parts=[];A.add.forEach((v,i)=>{if(v)parts.push(STR_NAMES[i]+' +'+v+' m');});if(A.fin!==S.fin)parts.push('meta en '+fmt(A.fin)+' m');
+      h+='<div class="msg" style="background:#ffd21a18;border:1px solid #ffd21a66">Con estas medidas el juego ajusta solo el trazado (para que quepan los obstáculos y queden ≥36 m de frenado tras la meta): <b>'+parts.join(' · ')+'</b>. <button class="sm" id="useAdj">Usar estas medidas</button></div>';}}
+  if(lw.length)h+='<div class="msg e">'+lw.join('<br>')+'</div>';
+  st.innerHTML=h;const u=$('useAdj');if(u)u.onclick=()=>{snap();S.straights=TRK.adj.straights.slice();S.fin=TRK.adj.fin;refreshAll();};
+  $('tLen').textContent='Total: '+fmt(TRK.END)+' m';
+  const P=TP&&TP.CJ&&TP.CJ[0];$('cjInfo').innerHTML=P?'Labio a '+fmt(P[1])+' m · vuelo ≈ '+fmt(Math.round((P[2]+1.5-P[1])*10)/10)+' m hasta la bajada del aterrizaje · ángulo de la cara ≈ '+Math.round(Math.atan(S.cj.H/S.cj.face)*180/Math.PI)+'°':(S.cj&&S.cj.on?'<span style="color:var(--red)">El salto no cabe con estas medidas</span>':'');}
+function renderLine(){const L=$('lineSw');L.innerHTML='';if(!S.am){L.style.display='none';return;}L.style.display='';
+  [['pro','PRO'],['am','CHALLENGER']].forEach(([l,n])=>{const b=document.createElement('button');b.className='sm'+(line===l?' on':'');b.textContent=n;
+    b.style.cssText=line===l?'background:'+(l==='am'?'#1c8fb8':'#b5662e')+';border-color:transparent':'';
+    b.onclick=()=>{if(line===l)return;line=l;fixSel();refreshAll();};L.appendChild(b);});
+  L.insertAdjacentHTML('beforeend','<span style="display:inline-block;width:14px"></span>');}
+function renderTabs(){renderLine();const T=$('tabs');T.innerHTML='';['Recta 1','Recta 2','Recta 3','Recta final','Toda la pista'].forEach((n,v)=>{const b=document.createElement('button');b.className='sm'+(view===v?' on':'');b.textContent=n;
+  b.onclick=()=>{view=v;if(v<4){sel.k=v;fixSel();renderList();}renderTabs();drawProf();};T.appendChild(b);});}
+
+/* ====== perfil lateral ====== */
+const cv=$('prof'),cx=cv.getContext('2d');let PV=null,ref={img:null,op:0.5,x:30,w:40,y:0,h:1};
+function viewRange(){const B=TRK.B;if(view===4)return[0,TRK.END];if(view===0)return[0,B[1]+4];return[B[2*view]-6,B[2*view+1]+6];}
+function drawProf(){if(!TRK)return;const dpr=window.devicePixelRatio||1,W=cv.clientWidth,Hh=cv.clientHeight;if(!W||!Hh)return;
+  if(cv.width!==W*dpr||cv.height!==Hh*dpr){cv.width=W*dpr;cv.height=Hh*dpr;}cx.setTransform(dpr,0,0,dpr,0,0);
+  const [a,b]=viewRange(),padL=40,padR=12,padT=16,padB=26,sx=(W-padL-padR)/(b-a);
+  let maxH=1;for(let s=a;s<=b;s+=0.25)maxH=Math.max(maxH,TRK.samp(TRK.H,s));if(view===0||view===4)maxH=Math.min(maxH,3.5);
+  const exag=+$('exag').value;const sy=Math.min(sx*exag,(Hh-padT-padB)/(maxH+0.6));
+  const X=s=>padL+(s-a)*sx,Y=h=>Hh-padB-h*sy;PV={a,b,sx,sy,X,Y,padL};
+  cx.fillStyle='#0e0f16';cx.fillRect(0,0,W,Hh);
+  for(let k=1;k<7;k+=2){const x0=X(TRK.B[k]),x1=X(TRK.B[k+1]);if(x1>padL&&x0<W){cx.fillStyle='#555a7033';cx.fillRect(x0,padT,x1-x0,Hh-padT-padB);cx.fillStyle='#9aa0b8';cx.font='11px system-ui';cx.fillText('CURVA '+((k+1)/2),Math.max(x0+4,padL+4),padT+12);}}
+  if(ref.img){cx.globalAlpha=ref.op;const rw=ref.w*sx,rh=rw*ref.img.height/ref.img.width*ref.h;cx.drawImage(ref.img,X(ref.x),Y(0)-rh-ref.y*sy,rw,rh);cx.globalAlpha=1;}
+  cx.strokeStyle='#23263a';cx.lineWidth=1;cx.fillStyle='#6d7390';cx.font='10px system-ui';
+  const base=view<4?(view===0?0:TRK.B[2*view]):0,stp=sx>6?5:sx>2.5?10:50;
+  for(let s=Math.ceil((a-base)/stp)*stp+base;s<=b;s+=stp){const x=X(s);cx.beginPath();cx.moveTo(x,padT);cx.lineTo(x,Hh-padB);cx.stroke();cx.fillText(fmt(s-base),x-6,Hh-padB+12);}
+  for(let h=0;h<=maxH+0.5;h+=(maxH>4?2:0.5)){const y=Y(h);cx.beginPath();cx.moveTo(padL,y);cx.lineTo(W-padR,y);cx.stroke();cx.fillText(fmt(h)+' m',2,y+3);}
+  cx.fillStyle='#6d7390';cx.fillText(view<4&&view>0?'metros desde el inicio de la recta':'metros desde la partida',padL,Hh-4);
+  const sp=TRK.spans.find(s=>s.k===sel.k&&s.i===sel.i);
+  if(sp){cx.fillStyle='#ffd21a22';cx.fillRect(X(sp.s0),padT,Math.max(2,(sp.s1-sp.s0)*sx),Hh-padT-padB);}
+  // perfil del juego (suavizado)
+  cx.beginPath();cx.moveTo(X(a),Y(0));const st=Math.max(DS,0.5/sx);for(let s=a;s<=b;s+=st)cx.lineTo(X(s),Y(TRK.samp(TRK.H,s)));cx.lineTo(X(b),Y(0));cx.closePath();
+  const gr=cx.createLinearGradient(0,Y(maxH),0,Y(0));const AMc=line==='am'&&S.am;gr.addColorStop(0,AMc?'#58b8d6':'#c98a55');gr.addColorStop(1,AMc?'#1d4f63':'#6b4426');cx.fillStyle=gr;cx.globalAlpha=0.85;cx.fill();cx.globalAlpha=1;
+  cx.strokeStyle=AMc?'#8fe0ff':'#e0a46c';cx.lineWidth=2;cx.beginPath();for(let s=a;s<=b;s+=st){const x=X(s),y=Y(TRK.samp(TRK.H,s));s===a?cx.moveTo(x,y):cx.lineTo(x,y);}cx.stroke();
+  // puntos del diseño (antes de suavizar)
+  cx.strokeStyle='#ffffff88';cx.lineWidth=1;cx.setLineDash([3,3]);cx.beginPath();let f=true;for(const p of TRK.pts){if(p[0]<a-1||p[0]>b+1)continue;f?cx.moveTo(X(p[0]),Y(p[1])):cx.lineTo(X(p[0]),Y(p[1]));f=false;}cx.stroke();cx.setLineDash([]);
+  if(TRK2){cx.strokeStyle=line==='am'?'#e0a46c':'#4fd1ff';cx.lineWidth=2;cx.setLineDash([7,5]);cx.beginPath();let f2=true;
+    for(let s=a;s<=b;s+=st){const k=TRK.B.findIndex((v,i)=>i>0&&s<v)-1;if(k>=6||(k%2)){f2=true;continue;}const x=X(s),y=Y(TRK2.samp(TRK2.H,s));f2?cx.moveTo(x,y):cx.lineTo(x,y);f2=false;}
+    cx.stroke();cx.setLineDash([]);}
+  for(const l of TRK.lips){if(l<a||l>b)continue;const x=X(l),y=Y(TRK.samp(TRK.H,l));cx.fillStyle='#ff5a5a';cx.beginPath();cx.moveTo(x,y-3);cx.lineTo(x-5,y-12);cx.lineTo(x+5,y-12);cx.fill();}
+  // números de obstáculo
+  cx.font='bold 11px system-ui';for(const s of TRK.spans){if(view<4&&s.k!==view)continue;const m=(s.s0+s.s1)/2;if(m<a||m>b)continue;const x=X(m),hi=s.k===sel.k&&s.i===sel.i;
+    cx.fillStyle=hi?'#ffd21a':'#000a';cx.fillRect(x-9,padT+18,18,15);cx.fillStyle=hi?'#000':'#ffd21a';cx.textAlign='center';cx.fillText(view===4?(s.k+1)+'.'+(s.i+1):s.i+1,x,padT+30);cx.textAlign='left';}
+  const FN=TRK.FIN,fx=X(FN);if(fx>padL&&fx<W){cx.strokeStyle='#fff';cx.setLineDash([6,4]);cx.beginPath();cx.moveTo(fx,padT);cx.lineTo(fx,Hh-padB);cx.stroke();cx.setLineDash([]);cx.fillStyle='#fff';cx.fillText('META',fx+4,padT+12);}
+  if(pilS!=null&&cam.mode==='pil'){const px=X(pilS);if(px>padL&&px<W){cx.fillStyle='#ff4fb3';cx.beginPath();cx.arc(px,Y(TRK.samp(TRK.H,pilS))-6,5,0,7);cx.fill();}}
+  cx.fillStyle='#9aa0b8';cx.font='11px system-ui';cx.fillText('altura ×'+fmt(sy/sx),W-70,Hh-4);
+}
+const tip=$('tip');
+cv.onmousemove=e=>{if(!PV)return;const r=cv.getBoundingClientRect(),mx=e.clientX-r.left;const s=PV.a+(mx-PV.padL)/PV.sx;if(s<0||s>TRK.END){tip.style.display='none';return;}
+  const base=view>0&&view<4?TRK.B[2*view]:0;tip.style.display='block';tip.style.left=(mx+14)+'px';tip.style.top=(e.clientY-r.top+40)+'px';
+  tip.textContent=(view>0&&view<4?fmt(s-base)+' m en la recta · ':'')+fmt(s)+' m desde la partida · alto '+fmt(TRK.samp(TRK.H,s))+' m';};
+cv.onmouseleave=()=>tip.style.display='none';
+cv.onclick=e=>{const r=cv.getBoundingClientRect(),s=PV.a+(e.clientX-r.left-PV.padL)/PV.sx;const sp=TRK.spans.find(q=>s>=q.s0&&s<=q.s1&&(view===4||q.k===view));if(sp){sel={k:sp.k,i:sp.i};renderList();drawProf();colorize();}};
+$('exag').onchange=drawProf;
+$('refFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{ref.img=im;const [a,b]=viewRange();ref.x=Math.round(a);ref.w=Math.round(b-a);$('refX').value=ref.x;$('refW').value=ref.w;$('refCtl').style.display='block';drawProf();};im.src=URL.createObjectURL(f);};
+for(const [id,key] of [['refOp','op'],['refX','x'],['refW','w'],['refY','y'],['refH','h']]){const el=$(id);el.oninput=()=>{ref[key]=parseFloat(el.value);el.nextElementSibling.textContent=fmt(ref[key]);drawProf();};el.nextElementSibling.textContent=el.value;}
+$('refDel').onclick=()=>{ref.img=null;$('refCtl').style.display='none';$('refFile').value='';drawProf();};
+
+/* ====== vista 3D ====== */
+const v3=$('v3'),renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(2,window.devicePixelRatio||1));v3.prepend(renderer.domElement);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x9cc4ea);scene.fog=new THREE.Fog(0x9cc4ea,250,900);
+const camera=new THREE.PerspectiveCamera(55,1,0.1,3000);
+scene.add(new THREE.HemisphereLight(0xeaf4ff,0x5a4a30,0.85));const sun=new THREE.DirectionalLight(0xffffff,0.85);sun.position.set(120,200,80);scene.add(sun);
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(3000,3000),new THREE.MeshLambertMaterial({color:0x4f7a3a}));ground.rotation.x=-Math.PI/2;ground.position.y=-0.05;scene.add(ground);
+const tMat=new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide});let tMesh=null,extra=new THREE.Group();scene.add(extra);
+const ROW=0.25,COLS=[-1.2,-1.001,-1,-0.96,-0.92,-0.6,-0.3,0,0.3,0.6,0.92,0.96,1,1.001,1.2];
+let geo=null;
+function build3D(){const T=TP||TRK,rows=Math.floor(T.END/ROW)+1,nc=COLS.length;
+  const pos=new Float32Array(rows*nc*3),col=new Float32Array(rows*nc*3),idxA=[];
+  for(let r=0;r<rows;r++){const s=r*ROW,p=T.samp(T.PS,s),hw=T.samp(T.HW,s),h=T.samp(T.H,s),xx=T.samp(T.X,s),zz=T.samp(T.Z,s);
+    for(let c=0;c<nc;c++){const f=COLS[c],edge=Math.abs(f)>1.1;let u=f*hw,y;
+      if(edge){u=Math.sign(f)*(hw+0.9+h*0.9);y=-0.02;}else y=h+T.rise(s,u);
+      const o=(r*nc+c)*3;pos[o]=xx+u*Math.sin(p);pos[o+1]=y;pos[o+2]=zz-u*Math.cos(p);}
+    if(r>0)for(let c=0;c<nc-1;c++){const a=(r-1)*nc+c,b=r*nc+c;idxA.push(a,b,a+1,a+1,b,b+1);}}
+  if(geo)geo.dispose();geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(pos,3));geo.setAttribute('color',new THREE.BufferAttribute(col,3));
+  geo.setIndex(idxA);geo.computeVertexNormals();
+  if(!tMesh){tMesh=new THREE.Mesh(geo,tMat);scene.add(tMesh);}else tMesh.geometry=geo;
+  colorize();
+  extra.clear();
+  const lm=new THREE.MeshLambertMaterial({color:0xff3b3b});for(const l of T.lips){const m=new THREE.Mesh(new THREE.ConeGeometry(0.25,0.7,8),lm);m.rotation.x=Math.PI;m.position.set(T.samp(T.X,l),T.samp(T.H,l)+0.9,T.samp(T.Z,l));extra.add(m);}
+  const FN=T.FIN;const fin=new THREE.Mesh(new THREE.BoxGeometry(0.4,0.04,1),new THREE.MeshBasicMaterial({color:0xffffff}));const pf=T.samp(T.PS,FN);fin.scale.z=T.samp(T.HW,FN)*2;
+  fin.position.set(T.samp(T.X,FN),T.samp(T.H,FN)+0.03,T.samp(T.Z,FN));fin.rotation.y=-pf;extra.add(fin);
+  for(const sd of [-1,1]){const post=new THREE.Mesh(new THREE.BoxGeometry(0.3,4,0.3),new THREE.MeshLambertMaterial({color:0xff4fb3}));const hw=T.samp(T.HW,FN)+0.4;
+    post.position.set(T.samp(T.X,FN)+sd*hw*Math.sin(pf),T.samp(T.H,FN)+2,T.samp(T.Z,FN)-sd*hw*Math.cos(pf));extra.add(post);}
+  const gate=new THREE.Mesh(new THREE.BoxGeometry(0.15,0.6,10),new THREE.MeshLambertMaterial({color:0x8b3dff}));gate.position.set(T.samp(T.X,5.1),T.samp(T.H,5.1)+0.3,T.samp(T.Z,5.1));extra.add(gate);
+  if(TC&&TP.adj&&TC.adj)challengerLane();
+  $('pilS').max=T.END.toFixed(1);}
+// la otra línea (PRO o AMATEUR) al costado de las rectas 1 a 3, separada 1 m de césped y unida a la pista en los extremos: igual que buildChallenge() del juego
+const cAm=new THREE.Color(0x2f9fc2);
+function rampY(name,sv){const R=RAMPS[name];if(sv<=0)return R[0][1];for(let i=1;i<R.length;i++)if(sv<=R[i][0]){const a=R[i-1],b=R[i];return a[1]+(b[1]-a[1])*(sv-a[0])/(b[0]-a[0]);}return 0;}
+const actStart=()=>line==='am'&&S.am?(S.startAm||S.start):S.start,othStart=()=>line==='am'&&S.am?S.start:(S.startAm||S.start);
+function addRibbon(rows,tint,C2){const T=TRK,pos=[],col=[],idx=[],nc=9;
+  rows.forEach((r,ri)=>{const p=T.samp(T.PS,r.s),xx=T.samp(T.X,r.s),zz=T.samp(T.Z,r.s),lo=Math.min(r.u0,r.u1),hi=Math.max(r.u0,r.u1),sk=0.5+r.y*0.9;
+    const us=[lo-sk,lo,lo+0.12,lo+(hi-lo)*0.3,lo+(hi-lo)*0.5,lo+(hi-lo)*0.7,hi-0.12,hi,hi+sk];
+    us.forEach((u,c)=>{const yy=c===0||c===nc-1?-0.02:r.y+0.02;pos.push(xx+u*Math.sin(p),yy,zz-u*Math.cos(p));
+      const C=c===0||c===nc-1?cSide:(c===1||c===nc-2)?cEdge:(r.c||tint);col.push(C.r,C.g,C.b);});
+    if(ri>0)for(let c=0;c<nc-1;c++){const q=(ri-1)*nc+c,w=ri*nc+c;idx.push(q,w,q+1,q+1,w,w+1);}});
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.setIndex(idx);g.computeVertexNormals();
+  extra.add(new THREE.Mesh(g,tMat));}
+// CARRIL CHALLENGER (decisión de Rider): va por la DERECHA desde su partidor de 5 m (a la derecha del de 8 m), toma la curva 1 por fuera,
+// sigue a la derecha en la recta 2, toma la curva 2 por dentro (al lado del salto PRO sobre el peralte, sin cruzarse) y en la recta 3
+// sigue a la derecha, separado, hasta unirse a la pista antes de la curva 3. Sin cruces. Pendiente: rehacer recta 1 y partidores con este lado.
+const LG=1.0,LW=2.5,CH_SIDE=-1;   // césped entre carriles, medio ancho del carril challenger (m), lado (−1 = derecha del piloto)
+function laneCheck(){if(!TP||!TC||!S.am)return[];const T=TP,out=[];
+  [[0,1],[1,2]].forEach(([c,k])=>{if(shared(c)||shared(k))return;const dir=T.DIR[T.idx((T.B[2*c+1]+T.B[2*c+2])/2)];if(dir!==CH_SIDE)return;   // solo cuando el carril va por dentro
+    const a=T.B[2*c+1],b=T.B[2*c+2];let hw=0;for(let q=a;q<b;q+=1)hw=Math.max(hw,T.samp(T.HW,q));
+    const need=Math.ceil(hw+LG+2*LW+3);if(S.Rs[c]<need)out.push('La curva '+(c+1)+' es chica para que el carril challenger vaya por dentro: radio mínimo '+need+' m (tiene '+S.Rs[c]+').');});return out;}
+function challengerLane(){const T=TP,C=TC,sd=CH_SIDE,hiOn=line==='am'&&!shared(sel.k),sp=hiOn?C.spans.find(q=>q.k===sel.k&&q.i===sel.i):null;
+  const tint=new THREE.Color(RHC()?0x9c4636:0x8a5a34),rows=[],B=T.B,sep=[!shared(0),!shared(1),!shared(2)],foot=RAMPS[S.startAm||S.start].at(-1)[0];
+  const add=(sv,j,y,curve)=>{const u=sd*(T.samp(T.HW,sv)+0.1+(LG+LW-0.1)*j),w=LW*j+0.01;let c=curve?cAsph:(sv<foot?cRamp:null);
+    if(sp&&sv>=sp.s0&&sv<=sp.s1)c=(c||tint).clone().lerp(cSel,0.5);rows.push({s:sv,u0:u-w,u1:u+w,y,c});};
+  const flush=()=>{if(rows.length>1)addRibbon(rows.splice(0),tint);else rows.length=0;};
+  const ch=sv=>C.samp(C.H,sv),blendIn=(sv,a)=>sstep((sv-a)/8),blendOut=(sv,b)=>sstep((b-sv)/8);
+  // tramos: [desde, hasta, ¿curva?, ¿va aparte?]
+  const segs=[[0,B[1],false,sep[0]],[B[1],B[2],true,sep[0]&&sep[1]],[B[2],B[3],false,sep[1]],[B[3],B[4],true,sep[1]&&sep[2]],[B[4],B[5]-4,false,sep[2]]];
+  let on=false;
+  segs.forEach(([a,b,curve,sepd],i)=>{
+    if(!sepd){if(on){for(let sv=a;sv<a+8;sv+=0.25)add(sv,blendOut(sv,a+8),curve?0.02:T.samp(T.H,sv),curve);flush();on=false;}return;}
+    const startJ=!on&&i>0;const last=i===segs.length-1;
+    for(let sv=a;sv<b;sv+=0.25){let j=1;if(startJ)j=Math.min(j,blendIn(sv,a));if(last)j=Math.min(j,blendOut(sv,b));
+      const y=curve?0.02:(T.samp(T.H,sv)*(1-j)+ch(sv)*j);add(sv,j,y,curve);}
+    on=true;});
+  flush();
+  if(!sep[0]&&(S.startAm||S.start)!==S.start){for(let sv=0;sv<=foot+8;sv+=0.5)add(sv,1-sstep((sv-foot)/8),rampY(S.startAm||S.start,sv),false);flush();}
+}
+const RHC=()=>S.id==='rockhill';let cDirt=new THREE.Color(0xb07a4a),cDirt2=new THREE.Color(0x8e5f38);const cAsph=new THREE.Color(0x2c2d33),cEdge=new THREE.Color(0xf2f2f2),cSide=new THREE.Color(0x6fa54a),cSel=new THREE.Color(0xffd21a),cRamp=new THREE.Color(0x5a5f6e);
+function colorize(){if(!geo)return;cDirt.setHex(RHC()?0xc4614a:0xb07a4a);cDirt2.setHex(RHC()?0xa94f3b:0x8e5f38);cRamp.setHex(RHC()?0xb9bcc2:0x5a5f6e);const T=TP||TRK,col=geo.attributes.color.array,nc=COLS.length,rows=col.length/3/nc;const sp=(line==='pro'||!S.am||shared(sel.k))?T.spans.find(s=>s.k===sel.k&&s.i===sel.i):null;const tc=new THREE.Color();
+  for(let r=0;r<rows;r++){const s=r*ROW,d=T.DIR[T.idx(s)],inSel=sp&&s>=sp.s0&&s<=sp.s1,sh=0.92+0.08*Math.sin(s*0.9);
+    for(let c=0;c<nc;c++){const f=Math.abs(COLS[c]);let C;
+      if(f>1.0005)C=cSide;else if(f>0.955)C=cEdge;else if(s<(RAMPS[S.start].at(-1)[0]))C=cRamp;else if(d)C=cAsph;else C=f>0.8?cDirt2:cDirt;tc.copy(C);if(inSel&&f<1.0005)tc.lerp(cSel,0.45);if(f<0.955)tc.multiplyScalar(sh);const o=(r*nc+c)*3;col[o]=tc.r;col[o+1]=tc.g;col[o+2]=tc.b;}}
+  geo.attributes.color.needsUpdate=true;}
+const cam={mode:'orb',tgt:new THREE.Vector3(),r:260,th:0.9,ph:0.95};let pilS=0,playing=false;
+function camAll(){const T=TRK;let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(let s=0;s<T.END;s+=2){const x=T.samp(T.X,s),z=T.samp(T.Z,s);x0=Math.min(x0,x);x1=Math.max(x1,x);z0=Math.min(z0,z);z1=Math.max(z1,z);}
+  cam.mode='orb';cam.tgt.set((x0+x1)/2,0,(z0+z1)/2);cam.r=Math.max(x1-x0,z1-z0)*1.05+40;cam.th=0.9;cam.ph=0.85;}
+function camSel(){const sp=TRK.spans.find(s=>s.k===sel.k&&s.i===sel.i);if(!sp)return;const m=(sp.s0+sp.s1)/2,T=TRK,p=T.samp(T.PS,m);cam.mode='orb';cam.tgt.set(T.samp(T.X,m),T.samp(T.H,m)*0.5,T.samp(T.Z,m));
+  cam.r=Math.max(14,(sp.s1-sp.s0)*1.1+8);cam.th=-p+Math.PI/2+0.35;cam.ph=1.15;}
+function placeCam(){const T=TRK;extra.children.forEach(m=>{if(m.geometry&&m.geometry.type==='ConeGeometry')m.visible=cam.mode!=='pil';});if(cam.mode==='pil'){const s=clamp(pilS,0,T.END-1),p=T.samp(T.PS,s),s2=Math.min(T.END,s+7),y=T.samp(T.H,s)+1.55;
+    camera.position.set(T.samp(T.X,s),y,T.samp(T.Z,s));camera.lookAt(T.samp(T.X,s2),T.samp(T.H,s2)+1.0,T.samp(T.Z,s2));return;}
+  const t=cam.tgt;camera.position.set(t.x+cam.r*Math.sin(cam.ph)*Math.cos(cam.th),t.y+cam.r*Math.cos(cam.ph),t.z+cam.r*Math.sin(cam.ph)*Math.sin(cam.th));camera.lookAt(t);}
+let drag=null;const el3=renderer.domElement;el3.oncontextmenu=e=>e.preventDefault();
+el3.onpointerdown=e=>{drag={x:e.clientX,y:e.clientY,pan:e.button===2||e.shiftKey};el3.setPointerCapture(e.pointerId);if(cam.mode==='pil'){cam.mode='orb';const T=TRK;cam.tgt.set(T.samp(T.X,pilS),T.samp(T.H,pilS),T.samp(T.Z,pilS));cam.r=25;}};
+el3.onpointermove=e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;
+  if(drag.pan){const k=cam.r*0.0016,f=new THREE.Vector3(Math.cos(cam.th),0,Math.sin(cam.th)),rt=new THREE.Vector3(-Math.sin(cam.th),0,Math.cos(cam.th));cam.tgt.addScaledVector(rt,-dx*k).addScaledVector(f,-dy*k);}
+  else{cam.th+=dx*0.006;cam.ph=clamp(cam.ph-dy*0.006,0.08,1.52);}};
+el3.onpointerup=()=>drag=null;
+el3.onwheel=e=>{e.preventDefault();cam.r=clamp(cam.r*Math.exp(e.deltaY*0.0012),3,1200);};
+$('camAll').onclick=camAll;$('camTop').onclick=()=>{camAll();cam.ph=0.02;cam.th=Math.PI/2;};
+// foto aérea en el piso
+const aer={g:new THREE.Group(),mesh:null,ar:1,w:200,rot:0,x:0,z:0,op:0.85,flip:1};scene.add(aer.g);
+function trackCenter(){const T=TRK;let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(let s=0;s<T.END;s+=2){const x=T.samp(T.X,s),z=T.samp(T.Z,s);x0=Math.min(x0,x);x1=Math.max(x1,x);z0=Math.min(z0,z);z1=Math.max(z1,z);}return[(x0+x1)/2,(z0+z1)/2];}
+function placeAer(){if(!aer.mesh)return;const [cx0,cz0]=trackCenter();aer.g.position.set(cx0+aer.x,-0.035,cz0+aer.z);aer.g.rotation.y=-aer.rot*Math.PI/180;
+  aer.mesh.scale.set(aer.w*aer.flip,aer.w*aer.ar,1);aer.mesh.material.opacity=aer.op;}
+$('aerFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const url=URL.createObjectURL(f);new THREE.TextureLoader().load(url,tx=>{
+  if(aer.mesh){aer.g.remove(aer.mesh);aer.mesh.material.map.dispose();}
+  aer.ar=tx.image.height/tx.image.width;const m=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({map:tx,transparent:true,depthWrite:false}));m.rotation.x=-Math.PI/2;m.renderOrder=-1;
+  aer.mesh=m;aer.g.add(m);$('aerCtl').style.display='block';placeAer();camAll();cam.ph=0.02;cam.th=Math.PI/2;});};
+for(const [id,key] of [['aerOp','op'],['aerW','w'],['aerRot','rot'],['aerX','x'],['aerZ','z']]){const el=$(id);el.oninput=()=>{aer[key]=parseFloat(el.value);el.nextElementSibling.textContent=fmt(aer[key]);placeAer();};el.nextElementSibling.textContent=el.value;}
+$('aerFlip').onclick=()=>{aer.flip*=-1;placeAer();};
+$('aerDel').onclick=()=>{if(aer.mesh){aer.g.remove(aer.mesh);aer.mesh=null;}$('aerCtl').style.display='none';$('aerFile').value='';};$('camSel').onclick=camSel;
+$('camPil').onclick=()=>{cam.mode='pil';drawProf();};
+$('play').onclick=()=>{playing=!playing;cam.mode='pil';$('play').textContent=playing?'❚❚ Pausa':'▶ Recorrer';if(playing&&pilS>=TRK.END-2)pilS=0;};
+$('pilS').oninput=e=>{pilS=parseFloat(e.target.value);cam.mode='pil';drawProf();};
+function resize(){const w=v3.clientWidth,h=v3.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();drawProf();}
+new ResizeObserver(resize).observe(v3);new ResizeObserver(drawProf).observe(cv);
+let lastT=performance.now(),profT=0;
+function loop(t){const dt=Math.min(0.05,(t-lastT)/1000);lastT=t;
+  if(playing&&TRK){pilS+=dt*12;if(pilS>=TRK.END-1){pilS=TRK.END-1;playing=false;$('play').textContent='▶ Recorrer';}$('pilS').value=pilS;profT+=dt;if(profT>0.15){profT=0;drawProf();}}
+  if(TRK){$('pilLbl').textContent=cam.mode==='pil'?fmt(pilS)+' m · '+fmt(TRK.samp(TRK.H,pilS))+' m de alto':'';placeCam();renderer.render(scene,camera);}
+  requestAnimationFrame(loop);}
+
+/* ====== actualizar ====== */
+let pend3d=null;
+function update(live){[TRK,TRK2]=buildPair();save();renderStatus();drawProf();
+  if(!live)renderList();else{const L=$('obList');[...L.children].forEach((d,i)=>d.classList.toggle('err',TRK.errs.some(e=>e.k===sel.k&&e.i===i)));}
+  clearTimeout(pend3d);pend3d=setTimeout(build3D,live?120:0);}
+function refreshAll(){binders.forEach(f=>f());$('tName').value=S.name;$('tStart').value=S.start;$('tStartAm').value=S.startAm||'RAMP5';$('amStartL').style.display=S.am?'':'none';$('cjBox').style.display=S.am?'':'none';$('cjOn').checked=!!(S.cj&&S.cj.on);fixSel();[TRK,TRK2]=buildPair();save();renderStatus();renderTabs();renderList();drawProf();build3D();}
+
+/* ====== exportar / importar ====== */
+const q=v=>JSON.stringify(v).replace(/"/g,"'");
+function exportText(){const r=v=>typeof v==='number'?Math.round(v*1000)/1000:v;const fx=ops=>'      '+q(ops.map(op=>typeof op==='string'?op:op.map(r)));
+  const P=progOf('pro'),id=S.id==='rh24'?'rockhill':(S.id||'rockhill'),name=TRACKS[id]?TRACKS[id].name:S.name,adj=TRK.adj,two=!!S.am&&(S.startAm||S.start)!==S.start;
+  let t='Hice la pista '+S.name+' en el editor de pistas de RIDER #20 (tools/editor_pista.html). Pásala al juego así:\n'+
+   '- Reemplaza en TRACKS.'+id+' ('+name+') de src/game.js solo estos campos; no cambies nada más ni las otras pistas.\n'+
+   (S.am?'- Hay una sola pista Rock Hill con dos líneas: PRO (prog) y CHALLENGER (alt). Las rectas marcadas "= PRO" son la misma para las dos. Ya no existe "ROCK HILL AM" en el menú.\n'+'- Carril CHALLENGER aparte (como en el editor, función challengerLane): siempre a la DERECHA del piloto, sin cruces. Partidor de 5 m a la derecha del de 8 m, curva 1 por fuera, recta 2 a la derecha, curva 2 por dentro (al lado del salto PRO sobre el peralte), recta 3 a la derecha hasta unirse antes de la curva 3. Recta final compartida. Separación: 1 m de césped, carril de 5 m de ancho.\n':'')+
+   (two?'- Dos partidores: PRO sale de la rampa '+S.start+' y CHALLENGER de una rampa de '+(S.startAm==='RAMP5'?'5 m (RAMP5: [[0,5],[5.05,5],[5.7,4.86],[8.5,3.85],[11.5,2.3],[14.5,0.95],[17.5,0.22],[20,0]])':S.startAm)+' al costado, que se une a la recta 1 al pie de la rampa. Agrega en el juego una opción para correr Rock Hill por la línea CHALLENGER (sale de la rampa de 5 m, usa alt y su carril); por defecto, los élite van por la PRO.\n':'')+
+   (S.Rs.every(v=>v===S.Rs[0])?'':'- Las curvas tienen radios distintos (Rs:[curva1,curva2,curva3]). El juego hoy usa un solo radio R: agrega soporte en makeTR para CUR.Rs (si existe, cada curva usa su radio en segs, en la curvatura KR y en el largo total), sin cambiar las pistas que no tienen Rs.\n')+
+   (JSON.stringify([S.prog,S.am]).match(/'(d2|tr|sx)'|"(d2|tr|sx)"/)?'- Obstáculos nuevos con medidas exactas (agrégalos a makeTR igual que en tools/editor_pista.html; las pistas viejas no los usan y no cambian):\n'+
+     "  ['d2',alto,cara,hueco,aterrizaje,altoAterrizaje,espalda] doble con alto del aterrizaje propio: P(lip,H);P(lip+0.18*hueco,0.82H);P(lip+0.5*hueco,0.3H);P(lip+hueco,0.3H2);P(lip+hueco+aterrizaje,H2); luego espalda hasta 0.\n"+
+     "  ['tr',n,alto,cara,hueco,aterrizaje,altoAterrizaje,espalda] = n dobles 'd2' seguidas (triple = 3 saltos encadenados, no rodillos).\n"+
+     "  ['sx',altoLabio,cara,hueco,subida,meseta,altoMeseta,espalda] step-up sin hueco: P(lip,H1);P(lip+hueco,0.92H1);P(+subida,H2);P(+meseta,H2); espalda hasta 0.\n":'')+
+   (S.cj&&S.cj.on?'- Salto PRO sobre el peralte de la curva '+S.cj.curve+' (cj): es parte de la curva, no de la recta. Labio al '+Math.round(S.cj.at*100)+' % de la curva, alto '+S.cj.H+' m, cara '+S.cj.face+' m; vuela y aterriza en la salida (bajada de '+S.cj.back+' m). Solo la línea PRO; el challenger va por dentro sin salto. Es el mismo código que el editor (buildRaw, bloque cfg.cj).\n':'')+
+   '- El editor usa el mismo generador que makeTR(), así que la línea PRO debe salir idéntica. Comprueba que se arma sin errores, corre las pruebas, haz commit y súbelo.\n\n'+
+   "start:"+S.start+(S.cj&&S.cj.on?",cj:"+q(S.cj):"")+(two?",startAm:'"+S.startAm+"'":"")+",R:"+r(S.Rs[0])+(S.Rs.every(v=>v===S.Rs[0])?"":",Rs:"+q(S.Rs))+",banks:"+q(S.banks)+",straights:"+q(adj?adj.straights:S.straights)+",fin:"+r(adj?adj.fin:S.fin)+",\n"+
+   "// línea PRO (TRACKS."+id+".prog)\nprog:[\n"+P.map(fx).join(',\n')+"]\n";
+  if(S.am)t+="\n// línea CHALLENGER (TRACKS."+id+".alt)\nalt:[\n"+[0,1,2,3].map(k=>shared(k)?'      TRACKS.'+id+'.prog['+k+']   // = PRO':fx(S.am[k])).join(',\n')+"]\n";
+  return t+"\n/*EDITOR "+JSON.stringify(S)+" EDITOR*/";}
+const modal=$('modal');
+$('exp').onclick=()=>{$('mTitle').textContent='Exportar para el juego';$('mInfo').innerHTML=(TRK.errs.length?'<span style="color:var(--red)">Ojo: la pista tiene '+TRK.errs.length+' problema(s); arréglalos antes de pasarla al juego.</span><br>':'')+'Copia este texto y pégaselo a la terminal o a Claude. La última línea sirve para volver a abrirla aquí con <b>Importar</b>.';
+  $('mText').value=exportText();$('mCopy').style.display='';$('mOk').style.display='none';modal.style.display='flex';};
+$('imp').onclick=()=>{$('mTitle').textContent='Importar';$('mInfo').textContent='Pega aquí un texto exportado por el editor (o solo un prog:[...] del juego) y pulsa Cargar.';$('mText').value='';$('mCopy').style.display='none';$('mOk').style.display='';modal.style.display='flex';};
+$('mClose').onclick=()=>modal.style.display='none';
+$('mCopy').onclick=()=>{const t=$('mText');t.select();try{navigator.clipboard.writeText(t.value).then(()=>{$('mCopy').textContent='¡Copiado!';setTimeout(()=>$('mCopy').textContent='Copiar',1500);},()=>document.execCommand('copy'));}catch(e){document.execCommand('copy');}};
+$('mOk').onclick=()=>{const t=$('mText').value;try{let n=null;const m=t.match(/\/\*EDITOR (.*) EDITOR\*\//s);
+    if(m){n=JSON.parse(m[1]);if(n.am&&n.am.length>3)n.am=n.am.slice(0,3);n.v=4;if(!n.Rs)n.Rs=[n.R,n.R,n.R];}else{const p=t.match(/prog\s*:\s*(\[[\s\S]*\])/);if(!p)throw 0;let s=p[1],d=0,e=0;for(;e<s.length;e++){if(s[e]==='[')d++;else if(s[e]===']'){d--;if(!d)break;}}
+      const prog=JSON.parse(s.slice(0,e+1).replace(/'/g,'"'));if(prog.length!==4)throw 0;n=Object.assign(cloneP(S),{prog});}
+    snap();S=n;sel={k:0,i:0};modal.style.display='none';refreshAll();}catch(e){$('mInfo').innerHTML='<span style="color:var(--red)">No pude leer ese texto. Pega el texto completo que dio «Exportar».</span>';}};
+document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA')return;if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();e.shiftKey?redo():undo();}else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='y'){e.preventDefault();redo();}});
+$('undo').onclick=undo;$('redo').onclick=redo;
+
+refreshAll();camAll();resize();requestAnimationFrame(loop);
+window.__ed={build,get S(){return S;},get TRK(){return TRK;},TRACKS};
+})();
+</script>
+</body>
+</html>

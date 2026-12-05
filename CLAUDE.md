@@ -8,6 +8,9 @@ Juego de BMX Racing para el navegador (Three.js r149), en español. Dueño: Rica
 - `src/shell.html`: página base (los marcadores `/*THREE*/` y `/*GAME*/` se reemplazan al armar).
 - `vendor/three.min.js`: Three.js. No editar.
 - `index.html`: el juego armado. **No editar a mano**: se genera.
+- `tools/editor_pista.html`: editor de pistas (perfil, 3D, PRO/CHALLENGER, exportar). Usa el mismo generador que `makeTR()`.
+- `docs/historial_chat.md`: todo lo decidido en el chat con Claude (fases, Rock Hill, editor, pendientes). Léelo antes de empezar algo grande.
+- `graphify-out/`: grafo del proyecto (graphify). Para preguntas sobre el código o las decisiones, primero `graphify query "<pregunta>"` o lee `graphify-out/GRAPH_REPORT.md`. Después de cambios grandes: `graphify . --update`.
 
 ## Flujo
 1. Editar `src/`.
