@@ -12,7 +12,7 @@ Videojuego de **BMX Racing** para el navegador, hecho con **Three.js**. Corres c
 - **Competencia real:** formato oficial de la Copa del Mundo UCI (Ronda 1 → LCQ → eliminatorias → final de 8) o clásico de 3 motos. Categorías Élite, Sub-23 y Junior, masculina y femenina, con pilotos reales de las listas UCI.
 - **Rivales que te presionan y aprenden:** en todas las dificultades el grupo sale pegado hasta la primera curva, sin cerrarse de golpe en la puerta. En cada pista los rivales recuerdan tu línea, tu salida y los tramos donde pierdes velocidad, y con las carreras te leen mejor: anticipan tu línea y te atacan donde eres más lento. Si hay 2 o más pilotos del mismo país en la grilla, corren en equipo: se dan rebufo, uno tapa tu línea para cuidar al compañero que va adelante o te encierran entre los dos. La memoria se puede borrar en *Configuración*.
 - **Elección de carril:** desde las eliminatorias, el mejor clasificado elige primero.
-- **Partidor UCI:** voz, tonos de 632 Hz, pistón y parrilla. Puedes cargar tu propia grabación del partidor.
+- **Partidor UCI:** voz real ("OK riders, random start" · "Riders ready, watch the gate"), espera al azar de 0,1 a 2,7 s y los cuatro tonos de 632 Hz (la parrilla cae con el cuarto), con el pistón y la parrilla. Puedes cargar tu propia grabación del partidor.
 - **Física calibrada con datos reales:** unos 55 km/h al pie de la rampa de 8 m, carreras de unos 40 s y reparto de pedaleo, bombeo y aire parecido al de pilotos élite.
 - **Técnica de BMX:** bombeo (pump), manual en los whoops, tirón en el labio, whip, aterrizaje empujando la bajada y peraltes con agarre.
 - **Caídas físicas:** bici y piloto salen volando por separado, y hay que recuperar el aliento.
@@ -97,6 +97,7 @@ python3 tests/test_carreras.py         # varias carreras con piloto automático
 python3 tests/test_todas_las_pistas.py # las 13 pistas
 python3 tests/test_copa_del_mundo.py   # evento completo
 python3 tests/test_tutorial.py         # tutorial de 9 pasos
+python3 tests/test_partidor.py         # voz real y espera al azar del partidor
 python3 tests/test_pausa_al_salir.py   # pausa sola si cambias de pestaña en plena carrera
 python3 tests/test_pies_en_pedales.py  # los pies van pegados a los pedales
 python3 tests/test_repeticion.py       # repetición: empieza contigo, cambia de piloto y vuelve a los resultados

@@ -907,7 +907,13 @@ const gateBar=new THREE.Group();
   const fb=new THREE.Mesh(new THREE.PlaneGeometry(2*TR.hw(FIN)+1.8,1.2),new THREE.MeshBasicMaterial({map:textTex('META','#111','#fff',512,96),side:THREE.DoubleSide}));fb.position.set(0,4.5,0);arc.add(fb);
   surf(FIN,0,TR.h(FIN),arc.position);arc.rotation.y=-TR.psi(FIN)-Math.PI/2;trackGroup.add(arc);
 })();
-let gateDrop=0,gateW=0,gateHit=0,gateFile=false,gateSrc=null;
+let gateDrop=0,gateW=0,gateHit=0,gateFile=false,gateSrc=null,gateVoice=false;
+// voz real del partidor ("OK riders, random start" · 1,8 s · "Riders ready, watch the gate"), sin los tonos: los tonos de 632 Hz
+// se generan aparte después de la espera al azar de 0,1 a 2,7 s. El mp3 está en assets/audio/partidor_voz.mp3 y build.py lo mete aquí.
+const GATE_VOICE_B64='/*GATEVOICE*/';
+const GVOICE={buf:null,raw:null,riders:3.65,end:5.62};   // segundos dentro del audio: empieza "Riders ready" y termina la voz
+try{if(GATE_VOICE_B64.length>100){const bin=atob(GATE_VOICE_B64),a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);GVOICE.raw=a.buffer;}}catch(e){}
+function gvDecode(){if(!GVOICE.raw||GVOICE.buf||!AU.ready)return;const r=GVOICE.raw;GVOICE.raw=null;AU.decode(r).then(b=>{GVOICE.buf=b;}).catch(()=>{});}
 // sonido real del partidor: el jugador puede cargar su propia grabación (se guarda en el navegador)
 const GATEAUD={buf:null,drop:null,name:store.get('bmx_gate_name',''),use:store.get('bmx_gate_use','0')==='1',raw:null,err:''};
 function gateDetect(buf){ // busca el inicio del tono largo (≈632 Hz, ≥0,8 s): ahí cae la parrilla
@@ -1746,7 +1752,7 @@ const CFG=[
   {n:'CAMPO DE VISIÓN',v:()=>fovBase+'°',c:()=>'#8ff',d:()=>'Qué tan abierta es la vista del casco (70° a 110°). En carrera: teclas - y +.',change:d=>{fovBase=clamp(fovBase+d*5,70,110);store.set('bmx_fov',String(fovBase));}},
   {n:'CALIDAD GRÁFICA',v:()=>qMode==='auto'?'AUTOMÁTICA':QN[qLevel],c:()=>'#8ff',d:()=>'Automática se ajusta sola a tu computadora.',change:d=>{const order=['auto','0','1','2'];qMode=order[(order.indexOf(qMode)+order.length+d)%4];store.set('bmx_quality',qMode);if(qMode!=='auto')qLevel=+qMode;else{qLevel=1;qUpDone=false;}applyQuality();}},
   {n:'LENTE GOPRO',v:()=>gopro?'ACTIVADA':'DESACTIVADA',c:()=>gopro?'#7CFFB2':'#aaa',d:()=>'Gran angular desde el casco. Desactívala si va lento.',change:()=>{gopro=!gopro;store.set('bmx_gopro',gopro?'1':'0');}},
-  {n:'SONIDO DEL PARTIDOR',v:()=>GATEAUD.use&&GATEAUD.buf?'TU GRABACIÓN':'RECREADO (UCI)',c:()=>GATEAUD.use&&GATEAUD.buf?'#7CFFB2':'#ffd21a',d:()=>GATEAUD.err||(GATEAUD.buf?'Archivo: '+GATEAUD.name+' · ◀ ▶ cambiar · ENTER cargar otro':'Voz, tonos de 632 Hz, pistón y parrilla según la norma UCI. ENTER: carga tu grabación real del partidor.'),
+  {n:'SONIDO DEL PARTIDOR',v:()=>GATEAUD.use&&GATEAUD.buf?'TU GRABACIÓN':(GVOICE.buf||GVOICE.raw)?'VOZ REAL + TONOS UCI':'RECREADO (UCI)',c:()=>GATEAUD.use&&GATEAUD.buf?'#7CFFB2':'#ffd21a',d:()=>GATEAUD.err||(GATEAUD.buf?'Archivo: '+GATEAUD.name+' · ◀ ▶ cambiar · ENTER cargar otro':'Voz, tonos de 632 Hz, pistón y parrilla según la norma UCI. ENTER: carga tu grabación real del partidor.'),
     change:()=>{if(GATEAUD.buf&&GATEAUD.drop!=null){GATEAUD.use=!GATEAUD.use;store.set('bmx_gate_use',GATEAUD.use?'1':'0');}else{try{gateInput.click();}catch(e){}}},enter:()=>{try{gateInput.click();}catch(e){}}},
   {n:'MEMORIA DE LOS RIVALES',v:()=>PROF.n?PROF.n+' carreras aquí':'VACÍA',c:()=>PROF.n?'#ffb0d0':'#aaa',d:()=>'Los rivales aprenden tu línea, tu salida y dónde pierdes velocidad en cada pista, y te presionan ahí. ENTER: borrar lo que saben de esta pista ('+CUR.name+').',enter:()=>{profReset();msg('Memoria de los rivales borrada','#ffb0d0',14);},change:()=>{}},
   {n:'VOLVER AL MENÚ',v:()=>'',c:()=>'#fff',d:()=>'ESC también vuelve.',enter:cfgBack,back:true}];
@@ -2072,13 +2078,17 @@ function nextFromResults(){
 function gateUpdate(dt){
   const t0=gateT;gateT+=dt;const at=x=>t0<x&&gateT>=x;
   if(at(0.02)){gateFile=GATEAUD.use&&GATEAUD.buf&&GATEAUD.drop!=null&&AU.ready;
-    if(gateFile){gateSrc=AU.playBuf(GATEAUD.buf);greenT=0.02+GATEAUD.drop;}else{AU.fx('gateUp');greenT=null;}}
+    if(gateFile){gateSrc=AU.playBuf(GATEAUD.buf);greenT=0.02+GATEAUD.drop;}else{AU.fx('gateUp');greenT=null;gvDecode();gateVoice=!!(GVOICE.buf&&AU.ready);}}
   if(gateFile){if(gatePhase===0&&gateT>=greenT-2.4)gatePhase=1;}
   else{
     // protocolo UCI: "OK riders, random start" · 1,8 s · "Riders ready — watch the gate" · espera al azar de 0,1 a 2,7 s · luces y tonos
-    if(at(1.0))AU.say('OK riders, random start');
-    if(at(3.4))AU.say('Riders ready. Watch the gate.');
-    if(at(4.6)){gatePhase=1;greenT=5.6+rnd(0.1,2.7)+0.36;}}
+    if(gateVoice){   // voz real: al terminar "watch the gate", espera al azar de 0,1 a 2,7 s y luego los 4 tonos (la parrilla cae con el cuarto)
+      if(at(1.0))gateSrc=AU.playBuf(GVOICE.buf);
+      if(at(1.0+GVOICE.riders)){gatePhase=1;greenT=1.0+GVOICE.end+rnd(0.1,2.7)+0.36;}}
+    else{            // sin el audio (por ejemplo, antes de tocar la pantalla): voz sintetizada del navegador
+      if(at(1.0))AU.say('OK riders, random start');
+      if(at(3.4))AU.say('Riders ready. Watch the gate.');
+      if(at(4.6)){gatePhase=1;greenT=5.6+rnd(0.1,2.7)+0.36;}}}
   if(gatePhase===1){
     if(keys.pedal&&!falseStart&&gateT<greenT-0.36)falseStart=true;
     heartT-=dt;if(heartT<=0){heartT=0.62;AU.fx('heart');}
@@ -2104,10 +2114,10 @@ function update(dt){
   if(bannerO){bannerO.life-=dt;if(bannerO.life<=0)bannerO=null;}
   shake=Math.max(0,shake-dt*2.2);flash=Math.max(0,flash-dt*1.6);fovKick=Math.max(0,fovKick-dt*0.8);
   switch(state){
-    case 'title':stateT+=dt;menuMsgT=Math.max(0,menuMsgT-dt);gateDecode();
+    case 'title':stateT+=dt;menuMsgT=Math.max(0,menuMsgT-dt);gateDecode();gvDecode();
       {const lf=consume('left')||consume('pedal'),rt=consume('right')||consume('down');if(lf||rt){AU.unlock();AU.fx('pass');menuSel=(menuSel+MENU.length+(rt?1:-1))%MENU.length;}}
       if(stateT>0.3&&(consume('enter')||consume('pop')))titleGo();break;
-    case 'config':stateT+=dt;gateDecode();
+    case 'config':stateT+=dt;gateDecode();gvDecode();
       if(consume('pedal')){cfgSel=(cfgSel+CFG.length-1)%CFG.length;AU.fx('tick');}
       if(consume('down')){cfgSel=(cfgSel+1)%CFG.length;AU.fx('tick');}
       {const lf=consume('left'),rt=consume('right');if((lf||rt)&&CFG[cfgSel].change){AU.unlock();AU.fx('pass');CFG[cfgSel].change(rt?1:-1);}}
@@ -2640,5 +2650,5 @@ function frame(now){const rawDt=Math.max(0.0001,(now-last)/1000);const dt=Math.m
 applyQuality();goTitle();if(HASH.go==='1'){try{history.replaceState(null,'',location.pathname+location.search+'#pista='+TRACK_ID);}catch(e){}startEvent();}requestAnimationFrame(frame);
 window.__tick=(dt,n)=>{for(let i=0;i<n;i++){pollGamepad(dt);touchVis();update(dt);for(const k in pressed)pressed[k]=false;}};
 window.__g={TR,get FIN(){return FIN;},trackId:TRACK_ID,get meshes(){return riderMeshes;},get replay(){return RP&&{sel:RP.sel,riders:REC.riders};},get state(){return state;},get player(){return player;},get rivals(){return rivals;},get rank(){return rank;},get EVT(){return EVT;},get lastRes(){return lastRes;},
-  evalPlan,bestPlan,stepRider,newRider,keys,pressed,startEvent,setupRace,setState(s){state=s;},startTutorial,get TUT(){return TUT;},info(){return{calls:renderer.info.render.calls,tri:renderer.info.render.triangles,geo:renderer.info.memory.geometries};},setAssist(a){assist=a;},crash(r,c,o){EV.crash(r,c,o);},setCat(i){catIdx=i;},get bbox(){return bbox;},setFmt(f){wcFmt=f;},get EVT(){return EVT;},get gateT(){return gateT;},addPodium};
+  evalPlan,bestPlan,stepRider,newRider,keys,pressed,startEvent,setupRace,setState(s){state=s;},startTutorial,get TUT(){return TUT;},info(){return{calls:renderer.info.render.calls,tri:renderer.info.render.triangles,geo:renderer.info.memory.geometries};},setAssist(a){assist=a;},crash(r,c,o){EV.crash(r,c,o);},setCat(i){catIdx=i;},get bbox(){return bbox;},setFmt(f){wcFmt=f;},get EVT(){return EVT;},get gateT(){return gateT;},get gateVoice(){return gateVoice;},get greenT(){return greenT;},get gvReady(){return !!GVOICE.buf;},addPodium};
 })();
