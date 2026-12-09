@@ -103,7 +103,7 @@ Object.assign(TRACKS,{
     day:{top:0x4a7ad0,hor:0xffd8a8,bot:0x7a6040,sun:[-0.6,0.25,-0.3],sunC:0xffc890,hemiS:0xffe0c0,hemiG:0x6a4a30,hemiI:0.8,dirC:0xffd0a0,dirI:0.95,fog:[130,650],night:false},
     banners:[['SANTIAGO DEL ESTERO','#74b8f0','#fff'],['ARGENTINA','#fff','#74b8f0'],['UCI BMX WORLD CUP','#111','#ffd21a']],
     prog:[[['to',30],'D1',['f',4],['R',3,0.75,10],['f',3],'T1'],[['f',6],'D3',['f',4],'D2',['f',4],['R',1,0.6,8]],[['f',6],'SU',['f',4],'T2'],[['f',6],['R',4,0.65,6.5]]]},
-  rockhill:{mode:'worlds',date:'Mundial 2024 · pista 2021',name:'ROCK HILL',venue:'Novant Health BMX Supercross · Rock Hill, EE. UU.',R:10,bank:26,banks:[31,28,36],start:RAMP8,straights:[107,85,100,105],fin:451,dirt:0xa86a40,
+  rockhill:{mode:'worlds',elite:true,date:'Mundial 2024 · pista 2021',name:'ROCK HILL',venue:'Novant Health BMX Supercross · Rock Hill, EE. UU.',R:10,bank:26,banks:[31,28,36],start:RAMP8,straights:[107,85,100,105],fin:451,dirt:0xa86a40,
     info:'Rehecha en 2021: lado PRO con cuádruple step-up/step-down a la curva 1, rodillos muy hondos en la recta 3 y una última curva nueva y enorme. Al lado corre el lado amateur. Mundiales de 2017 y 2024.',scen:{flag:'USA',watertower:true,trees:'round',forest:true},
     day:{top:0x3a84dc,hor:0xd8eaf8,bot:0x5a6a3a,sun:[0.6,0.5,0.2],sunC:0xfff0d0,hemiS:0xe8f2ff,hemiG:0x6a4a30,hemiI:0.85,dirC:0xffffff,dirI:1.0,fog:[130,650],night:false},
     banners:[['ROCK HILL','#1a2a6a','#fff'],['SOUTH CAROLINA','#d81e2a','#fff'],['UCI BMX WORLD CUP','#111','#ffd21a']],
@@ -383,7 +383,7 @@ function stepCrash(r,dt){const c=r.cr;if(!c)return;c.t+=dt;const n=3,h=dt/n;for(
 function crashSettled(r){const c=r.cr;if(!c)return true;const q=c.p;return c.t>0.9&&q.h<0.02&&Math.hypot(q.vs,q.vu)<0.8&&!(q.rollT>0);}
 
 /* ---- predicción de saltos (IA y asistente para el jugador) ---- */
-const ELITE=!!CUR.alt;   // Rock Hill: la IA también prueba el pop en el labio, planifica las crestas que la van a lanzar y hace pump en las bajadas
+const ELITE=!!CUR.elite;   // Rock Hill: la IA también prueba el pop en el labio, planifica las crestas que la van a lanzar y hace pump en las bajadas
 const SIMR=newRider({}),SC={pedal:false,absorb:false,steer:0,pop:false,sprint:false,brake:false};
 function evalPlan(r,lip,p,a,o){
   const t=SIMR;t.s=r.s;t.u=r.u;t.v=r.v;t.air=r.air;t.vx=r.vx;t.vy=r.vy;t.y=r.y;t.lv=0;t.lock=r.lock;t.popCD=0;t.crashT=0;t.P=r.P;t.F=r.F;t.st=r.st;t.leg=r.leg;t.grito=r.grito;t.simDone=null;
@@ -440,7 +440,7 @@ function aiCtl(r,dt,ctx){
         if(r.mistake)r.plan={p:1,a:0};
         if(r.impulsive)r.plan={p:1,a:0};
       }
-      c.pedal=!!r.plan.p&&dl>1.4;c.absorb=!!r.plan.a&&dl<1.3||ELITE&&dl>1.3&&TR.dh(r.s)<-0.035&&!r.tired;   // élite: pump en cada bajada aunque venga un saltoc.pop=!!r.plan.o&&dl<0.8&&dl>-0.3;c.absK=r.plan.a===0.5?0.75:0;c.popK=r.plan.o||0;
+      c.pedal=!!r.plan.p&&dl>1.4;c.absorb=!!r.plan.a&&dl<1.3||ELITE&&dl>1.3&&TR.dh(r.s)<-0.035&&!r.tired;c.pop=!!r.plan.o&&dl<0.8&&dl>-0.3;c.absK=r.plan.a===0.5?0.75:0;c.popK=r.plan.o||0;   // élite: pump en cada bajada aunque venga un salto
       if(c.pedal&&r.s>25&&Math.abs(TR.dh(r.s))>0.12&&r.v>7)c.pedal=false;   // en la cara/bajada no se pedalea
       if(r.v<4){c.pedal=true;c.absorb=false;}
       if(r.hes&&dl>2.5&&dl<7){c.brake=true;c.pedal=false;}
