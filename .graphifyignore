@@ -1,0 +1,12 @@
+.claude/
+capturas/
+assets/
+vendor/
+referencias/
+docs/engine-reference/
+docs/ccgs-UPGRADING.md
+docs/WORKFLOW-GUIDE.md
+docs/migration-guide-v1.1.md
+docs/skill-flow-diagrams.md
+docs/COLLABORATIVE-DESIGN-PRINCIPLE.md
+index.html
