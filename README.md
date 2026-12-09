@@ -112,3 +112,8 @@ El juego es un solo archivo estático (`index.html`), así que Netlify lo public
 - Juego creado por **Ricardo Yela (#20, Ecuador)** con ayuda de Claude.
 - Motor 3D: [Three.js](https://threejs.org) (licencia MIT).
 - Los nombres de pilotos y sedes son referencias reales usadas con fines de simulación deportiva. Las marcas de bicis de los rivales y los carteles son genéricos.
+
+## Agentes de Claude Code (Game Studios)
+
+El repo trae el framework [Claude Code Game Studios](https://github.com/Donchitos/Claude-Code-Game-Studios) (licencia MIT, en `.claude/`): 49 agentes y 78 habilidades para Claude Code. Está configurado en `project.yaml` para este juego (web, three.js, `python build.py`, `python tests/run_all.py`). Abre Claude Code en la carpeta del juego y escribe `/start` → "existing work" para que analice el juego. No uses `/prototype`: haría un juego nuevo.
+

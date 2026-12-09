@@ -1,0 +1,71 @@
+# CCGS project configuration — single source of truth for project settings.
+# See .claude/docs/effects-map.md for full schema.
+
+schema_version: 1
+
+framework:
+  version: 1.3.0
+  last_upgraded: 2026-11-09
+
+# NOTE: this template ships with no `modes:` block, and the six knobs below must
+# never be added to one.
+#
+# `/start` DOES add `modes.rigor` and `modes.automation` here — that is its job,
+# and a `modes:` block containing those two is the expected state of a configured
+# project, not a mistake.
+#
+# What must stay absent is the six knobs `modes.rigor` FRONTS:
+# `modes.review_mode`, `modes.workflow`, `docs.density`, `qa.level`,
+# `modes.story_granularity` and `team.size`. Seeding any of them in this file
+# pins that value and shadows the rigor expansion, so the rigor `/start` infers
+# and saves would stop changing anything. `/start` states the same rule for the
+# settings it writes.
+#
+# Per-developer preferences belong in `project.local.yaml` (gitignored), not
+# here. `/project-settings --local <key>=<value>` writes there; `/project-settings <key>=<value>`
+# edits this file. See `.claude/docs/config-resolution.md` for the full
+# precedence order.
+
+# ===== RIDER #20 · Camino al Oro (configurado por Claude al instalar el framework) =====
+# Juego web de un solo archivo: JavaScript + three.js r149 (vendor/three.min.js), sin npm ni Vite.
+# No migrar a Vite/TypeScript ni agregar dependencias: ver CLAUDE.md (reglas del proyecto).
+engine:
+  name: "Web"
+  version: "three.js r149 (vendor/three.min.js)"
+  language: "JavaScript"
+  rendering: "three.js (WebGL)"
+  physics: "propia (src/game.js)"
+
+specialists:
+  code: "lead-programmer"
+  shader: "lead-programmer"
+  ui: "lead-programmer"
+  additional: []
+
+naming:
+  classes: PascalCase
+  variables: camelCase
+  constants: SCREAMING_SNAKE
+  signals: on_event_name
+  files: snake_case
+  scenes: snake_case
+
+commands:
+  build:
+    default: "python3 build.py"
+    windows: "python build.py"
+  test:
+    default: "python3 tests/run_all.py"
+    windows: "python tests/run_all.py"
+  smoke:
+    default: "python3 tests/test_carga.py"
+    windows: "python tests/test_carga.py"
+  run:
+    default: "xdg-open index.html"
+    windows: "cmd /c start index.html"
+    macos: "open index.html"
+
+modes:
+  rigor: minimal
+  automation: collaborative
+
