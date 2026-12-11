@@ -86,3 +86,4 @@ Resumen de todo lo decidido y hecho en el chat de desarrollo, para que Claude (e
 - Las otras 11 pistas salen idénticas antes y después (se comparó altura, posición, ancho, peralte y labios). `tests/run_all.py`: ninguna prueba falla.
 - El salto PRO de 9 m casi no se pasa en carrera (llegan a ~30 km/h). Rider eligió subirla tal cual.
 - Editor de pistas: importa proyectos de Blender (.glb como guía, .json como pista con forma exacta) y trae esta Rock Hill incluida.
+- Editor: el botón **Enviar al juego** guarda la pista completa en la base de datos del editor y le manda un mensaje a Claude. Primer envío (`emxjeezf0`): los cambios de tierra y saltos de Rider pasaron al juego tal cual (`SECDEF.EDIT`).

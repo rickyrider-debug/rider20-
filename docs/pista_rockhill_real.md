@@ -25,3 +25,6 @@ Reemplaza a la Rock Hill anterior (la de `docs/pista_rockhill_2021.md`, armada c
 
 ## Nota de juego (decisión de Rider: subirla tal cual)
 En la carrera de prueba con piloto automático nadie pasa el salto PRO de 9 m. El doble de la recta 2 PRO frena de 37 a 15 km/h y se llega a la patada a unos 30 km/h, cuando hacen falta unos 45. Rider eligió subirla así. Si después se quiere que se pueda pasar, las opciones son ajustar el doble de la recta 2 PRO o subir la patada (2 m → ~2,6 m).
+
+## Cambios hechos en el editor (envío `emxjeezf0`, 11-12-2026)
+Rider mandó la pista desde el botón **Enviar al juego** del editor. El trazado, los anchos y los peraltes son los mismos de Blender; cambió la tierra a mano (141 puntos PRO, 33 AM), puso 3 rodillos en la recta 3 y un plano en la recta final. En el juego eso va en `SECDEF.EDIT`: alto extra cada 0,25 m por carril, sumado al perfil de Blender. El alto del juego coincide con el del editor dentro de 4 cm (3 mm en promedio).
