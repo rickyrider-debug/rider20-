@@ -6,10 +6,10 @@
     "semantic_hash": "13c48b9cc434ba7269461b916c526c79"
   },
   "src/game.js": {
-    "mtime": 1796841076.8873818,
-    "seen": 1796841311.2614062,
-    "ast_hash": "7bc9fa30884e64065754e486468223fb",
-    "semantic_hash": "7bc9fa30884e64065754e486468223fb"
+    "mtime": 1797013998.391641,
+    "seen": 1797014811.1114657,
+    "ast_hash": "6d57a5a56939f134306cdbcbb7955819",
+    "semantic_hash": ""
   },
   "src/roster.js": {
     "mtime": 1796403977.8015077,
@@ -60,10 +60,10 @@
     "semantic_hash": "dbe2a9701cdbb12a74eb264e21b10dcb"
   },
   "tests/test_todas_las_pistas.py": {
-    "mtime": 1796410964.4388378,
-    "seen": 1796841311.2614062,
-    "ast_hash": "b61d40b2e56d587a19c1d6e54051e7dd",
-    "semantic_hash": "b61d40b2e56d587a19c1d6e54051e7dd"
+    "mtime": 1797011144.6627967,
+    "seen": 1797014811.1114657,
+    "ast_hash": "f6f9fa77d8bfafb16e4950ec9c4de8d7",
+    "semantic_hash": ""
   },
   "tests/test_tutorial.py": {
     "mtime": 1796403977.9151492,
@@ -84,26 +84,26 @@
     "semantic_hash": "241f367809a58f3d13723709108a30b2"
   },
   "docs/historial_chat.md": {
-    "mtime": 1796453764.6618712,
-    "seen": 1796454029.7722182,
+    "mtime": 1796840384.4167006,
+    "seen": 1797014811.1114657,
     "ast_hash": "7e08736006e9961ff107aa881d7a311a",
     "semantic_hash": "7e08736006e9961ff107aa881d7a311a"
   },
   "docs/pista_rockhill_2021.md": {
-    "mtime": 1796453764.661854,
-    "seen": 1796454029.772219,
+    "mtime": 1796840384.4349277,
+    "seen": 1797014811.1114657,
     "ast_hash": "071f230012b52651f76ea23ba34b6a7b",
     "semantic_hash": "071f230012b52651f76ea23ba34b6a7b"
   },
   "src/shell.html": {
-    "mtime": 1796453764.6620152,
-    "seen": 1796454029.7722197,
+    "mtime": 1796403977.813625,
+    "seen": 1797014811.1114657,
     "ast_hash": "2db76c5be25a8fdcd5b31c5d94f38d2c",
     "semantic_hash": "2db76c5be25a8fdcd5b31c5d94f38d2c"
   },
   "tools/editor_pista.html": {
-    "mtime": 1796453764.6621182,
-    "seen": 1796454029.7722201,
+    "mtime": 1796454126.2801368,
+    "seen": 1797014811.1114657,
     "ast_hash": "af39af20ccfd96b46eabdff8954464c9",
     "semantic_hash": "af39af20ccfd96b46eabdff8954464c9"
   },
@@ -160,5 +160,71 @@
     "seen": 1796841311.2614062,
     "ast_hash": "d67cf09718bf40d68f7846edcade88a9",
     "semantic_hash": "d67cf09718bf40d68f7846edcade88a9"
+  },
+  "tests/test_aprende_tecnica.py": {
+    "mtime": 1796845113.2384238,
+    "seen": 1797014811.1114657,
+    "ast_hash": "2f68e1be72350076e9d3e856625e487a",
+    "semantic_hash": ""
+  },
+  "tests/test_pop_rivales.py": {
+    "mtime": 1797011144.6165252,
+    "seen": 1797014811.1114657,
+    "ast_hash": "651e6fe0fc0e25d4d11376ce2777decc",
+    "semantic_hash": ""
+  },
+  "design/camaras-brief.md": {
+    "mtime": 1796843191.8180733,
+    "seen": 1797014811.1114657,
+    "ast_hash": "d3e4c168857f8fb91f8b0a5e1642ae82",
+    "semantic_hash": ""
+  },
+  "design/competencia-brief.md": {
+    "mtime": 1796843178.351452,
+    "seen": 1797014811.1114657,
+    "ast_hash": "cb214c5c97bf46756c129bf69bb23204",
+    "semantic_hash": ""
+  },
+  "design/fisica-brief.md": {
+    "mtime": 1796843104.2650719,
+    "seen": 1797014811.1114657,
+    "ast_hash": "49d8058e67918b314cddcf2ee9183446",
+    "semantic_hash": ""
+  },
+  "design/game-brief.md": {
+    "mtime": 1797013831.670639,
+    "seen": 1797014811.1114657,
+    "ast_hash": "cfcce2560062da4bbc2c8e78ab57fc71",
+    "semantic_hash": ""
+  },
+  "design/hud-brief.md": {
+    "mtime": 1796843207.670688,
+    "seen": 1797014811.1114657,
+    "ast_hash": "578778996a9c09b70e45f98faa12a5c1",
+    "semantic_hash": ""
+  },
+  "design/ia-rivales-brief.md": {
+    "mtime": 1797013831.6648812,
+    "seen": 1797014811.1114657,
+    "ast_hash": "57947c56d525bb23c6ebe0c29334485a",
+    "semantic_hash": ""
+  },
+  "design/partidor-brief.md": {
+    "mtime": 1796843161.4694452,
+    "seen": 1797014811.1114657,
+    "ast_hash": "4e19d64d3faca57f03c94977fcdcd004",
+    "semantic_hash": ""
+  },
+  "design/pistas-maketr-brief.md": {
+    "mtime": 1797013831.668508,
+    "seen": 1797014811.1114657,
+    "ast_hash": "c812e3201ab0730dc6053e7d8f7afdca",
+    "semantic_hash": ""
+  },
+  "production/project-stage-report.md": {
+    "mtime": 1796843027.3931947,
+    "seen": 1797014811.1114657,
+    "ast_hash": "fc0bff4d785afef82f7143a538cdef5a",
+    "semantic_hash": ""
   }
 }

@@ -1,1 +1,24 @@
-{"0": "Armado y reglas del proyecto", "1": "Pistas y escenario 3D", "2": "Diseño Rock Hill PRO/CHALLENGER", "3": "Configuración project.yaml", "4": "Flujo de carrera y menús", "5": "Física, saltos e IA de rivales", "6": "HUD y pantallas", "7": "Historia y decisiones del proyecto", "8": "Competencia y registros", "9": "Cámaras y efectos", "10": "Normas de diseño del framework", "11": "Texturas de pilotos y carteles", "12": "Registro de arquitectura", "13": "Entrada, control y calidad", "14": "Pose y movimiento del piloto", "15": "Audio y música", "16": "Registro de entidades", "17": "Registro de requisitos técnicos", "18": "Página base shell.html", "19": "Repetición", "20": "Accesibilidad y UX", "21": "Regla: mejorar por partes", "22": "Regla: sin dependencias", "23": "Regla: scripts observan", "24": "Regla: textos en español"}
+{
+  "0": "Armado y reglas del proyecto",
+  "1": "Pistas y escenario 3D",
+  "3": "Configuración project.yaml",
+  "4": "Flujo de carrera y menús",
+  "6": "HUD y pantallas",
+  "7": "Historia y decisiones del proyecto",
+  "8": "Competencia y registros",
+  "9": "Cámaras y efectos",
+  "10": "Normas de diseño del framework",
+  "11": "Texturas de pilotos y carteles",
+  "12": "Registro de arquitectura",
+  "13": "Entrada, control y calidad",
+  "14": "Pose y movimiento del piloto",
+  "15": "Audio y música",
+  "16": "Registro de entidades",
+  "17": "Registro de requisitos técnicos",
+  "18": "Página base shell.html",
+  "20": "Accesibilidad y UX",
+  "21": "Regla: mejorar por partes",
+  "22": "Regla: sin dependencias",
+  "23": "Regla: scripts observan",
+  "24": "Regla: textos en español"
+}
