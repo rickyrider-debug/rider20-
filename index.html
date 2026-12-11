@@ -55,6 +55,7 @@ const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:v;}ca
 // Obstáculos: D1/D2/D3 dobles, T1/T2 mesas, SU step-up, ['R',n,altura,largo] lomas/sección rítmica.
 const RAMP8=[[0,8],[5.05,8],[5.7,7.82],[9,6.3],[13,3.75],[17,1.6],[21,0.35],[24.5,0]];
 const RAMP10=[[0,10],[5.05,10],[5.7,9.78],[9,7.9],[13,4.75],[17,2.0],[21,0.45],[25.5,0]];
+const RAMP5=[[0,5],[5,5]];for(let k=1;k<=10;k++)RAMP5.push([5+1.4*k,Math.round(5*Math.pow(1-k/10,1.6)*1e4)/1e4]);   // rampa amateur de 5 m (Rock Hill real)
 const RAMP35=[[0,8],[5.05,8],[5.7,7.72],[8,6.05],[11,3.5],[14,1.4],[17,0.3],[19.5,0]];
 const TRACKS={
   beijing:{mode:'olympics',date:'22 de agosto de 2008',name:'PEKÍN 2008',venue:'Laoshan BMX · Pekín',year:2008,R:11,bank:22,start:RAMP8,straights:[110,80,70,65],fin:400,dirt:0xb08a5a,
@@ -103,16 +104,14 @@ Object.assign(TRACKS,{
     day:{top:0x4a7ad0,hor:0xffd8a8,bot:0x7a6040,sun:[-0.6,0.25,-0.3],sunC:0xffc890,hemiS:0xffe0c0,hemiG:0x6a4a30,hemiI:0.8,dirC:0xffd0a0,dirI:0.95,fog:[130,650],night:false},
     banners:[['SANTIAGO DEL ESTERO','#74b8f0','#fff'],['ARGENTINA','#fff','#74b8f0'],['UCI BMX WORLD CUP','#111','#ffd21a']],
     prog:[[['to',30],'D1',['f',4],['R',3,0.75,10],['f',3],'T1'],[['f',6],'D3',['f',4],'D2',['f',4],['R',1,0.6,8]],[['f',6],'SU',['f',4],'T2'],[['f',6],['R',4,0.65,6.5]]]},
-  rockhill:{mode:'worlds',elite:true,date:'Mundial 2024 · pista 2021',name:'ROCK HILL',venue:'Novant Health BMX Supercross · Rock Hill, EE. UU.',R:10,bank:26,banks:[31,28,36],start:RAMP8,straights:[107,85,100,105],fin:451,dirt:0xa86a40,
-    info:'Rehecha en 2021: lado PRO con cuádruple step-up/step-down a la curva 1, rodillos muy hondos en la recta 3 y una última curva nueva y enorme. Mundiales de 2017 y 2024.',scen:{flag:'USA',watertower:true,trees:'round',forest:true},
+  // Rock Hill con el trazado REAL (docs/pista_rockhill_real.md): calcado de la foto satelital en Blender (bordes, peraltes y radios medidos ±0,5 m),
+  // diseño UCI "Berm-Jump": rectas 2 y 3 divididas, la línea PRO salta 9 m por encima de la curva 2 AMATEUR y cae en su propia curva 2.
+  // Rampas de 8 m (PRO) y 5 m (AM). Obstáculos y alturas ≈ estimados (video del recorrido 2021). Se arma por tramos medidos (SECDEF / makeSecTR).
+  rockhill:{mode:'worlds',elite:true,sec:'pro',date:'Mundial 2024 · trazado real',name:'ROCK HILL',venue:'Novant Health BMX Supercross · Rock Hill, EE. UU.',R:9.5,bank:28,banks:[31,28,36],start:RAMP8,straights:[79,90,89,89],fin:386.9,dirt:0xa86a40,
+    info:'El trazado real de Rock Hill: la línea PRO salta 9 m por encima de la curva 2 amateur y cae en su propia curva. Rectas 2 y 3 divididas en dos carriles. Mundiales de 2017 y 2024. Obstáculos ≈ estimados.',scen:{flag:'USA',watertower:true,trees:'round',forest:true},
     day:{top:0x3a84dc,hor:0xd8eaf8,bot:0x5a6a3a,sun:[0.6,0.5,0.2],sunC:0xfff0d0,hemiS:0xe8f2ff,hemiG:0x6a4a30,hemiI:0.85,dirC:0xffffff,dirI:1.0,fog:[130,650],night:false},
     banners:[['ROCK HILL','#1a2a6a','#fff'],['SOUTH CAROLINA','#d81e2a','#fff'],['UCI BMX WORLD CUP','#111','#ffd21a']],
-    // lado PRO 2021 (docs/pista_rockhill_2021.md; medidas ≈ estimadas del video del recorrido de la reapertura)
-    prog:[[['to',30],'D1',['f',4],['R',2,0.55,6],['f',14],['su',2.1,4.5,3.0,2.5,1.5,4,8]],
-      // recta 2 PRO: perfil de la malla RHR_R2_PRO de Blender, corrido desde el lado de asfalto (salida de la curva 1): doble, step-up a la meseta y loma; el salto a la curva 2 sigue como antes
-      [['pf',[[0,0],[5,0],[5.75,0.02],[6.25,0.08],[6.5,0.14],[7,0.31],[10.26,1.54],[10.76,1.68],[11.01,1.71],[11.26,1.71],[11.76,1.62],[14.26,0.78],[14.76,0.69],[15.01,0.68],[15.26,0.69],[15.76,0.77],[20.01,1.63],[20.51,1.69],[20.76,1.68],[21.01,1.64],[21.51,1.46],[23.51,0.4],[23.76,0.29],[24.01,0.22],[24.26,0.2],[24.51,0.22],[25.01,0.38],[27.26,1.45],[28.01,1.75],[28.26,1.82],[28.76,1.89],[30.01,1.9],[30.76,1.87],[31.01,1.83],[31.26,1.75],[31.51,1.65],[32.26,1.23],[32.51,1.11],[32.76,1.04],[33.01,1.01],[33.51,1.04],[35.76,1.46],[36.26,1.48],[36.51,1.44],[36.76,1.36],[37.01,1.24],[38.01,0.7],[38.51,0.48],[39.26,0.25],[40.26,0.07],[40.76,0.02],[41.26,0],[45.51,0]]],['bj',1.8,4.5,4.5,4]],
-      [['f',4],['su',1.7,4.5,2.5,2.6,1.8,4,5],['f',2],['R',1,0.7,7],['R',5,1.2,5],['f',4],'SU'],
-      [['f',4],['R',1,0.6,6],['db',1.2,3.5,2.3,2.3,3.5],['R',1,0.6,6],['su',1.0,3,1.5,1.3,1.5,2.5,3.5],['R',2,0.6,6]]]},
+    prog:[[],[],[],[]]},
 // ---- Red Bull R.Evolution · Mellowpark, Berlín ----
   revo2012:{mode:'redbull',date:'24 de agosto de 2012',alwaysNight:true,name:'R.EVOLUTION 2012',venue:'Mellowpark · Berlín, Alemania',R:10,bank:26,start:RAMP10,straights:[115,85,75,70],fin:405,dirt:0x9a7048,heat:8,
     info:'Torre de salida de 10 m (unos 60 km/h), caja ampliada, sección de lomas y un gran salto final antes de la meta.',scen:{flag:'GER',coliseum:true,tvtower:true,trees:'round',forest:true,mellow:true},
@@ -142,7 +141,7 @@ let TRACK_ID=TRACKS[HASH.pista]?HASH.pista:TRACKS[store.get('bmx_track','papenda
 if(TRACKS[TRACK_ID].mode==='olympics'&&!olyUnlocked())TRACK_ID='papendal';
 const CUR=TRACKS[TRACK_ID];
 // en los saltos grandes de la sección pro, algunas pistas tienen césped en el hueco (si te quedas corto, caes en el pasto)
-const GRASS_GAP={papendal:true,sarrians:true,sakarya:true,rockhill:true,paris:true,santiago:false,tokyo:false,london:false,rio:false,beijing:false,revo2012:false,revo2013:false};
+const GRASS_GAP={papendal:true,sarrians:true,sakarya:true,rockhill:false,paris:true,santiago:false,tokyo:false,london:false,rio:false,beijing:false,revo2012:false,revo2013:false};
 CUR.grassGap=!!GRASS_GAP[TRACK_ID];
 
 /* ============================ FÍSICA Y PISTA ============================ */
@@ -211,12 +210,128 @@ function makeTR(){
     nextLip(s){for(const l of lips)if(l>s-0.3)return l;return null;},
     inBerm(s){return DIR[idx(s)]!==0;}};
 }
-// si un programa de obstáculos no cabe con las distancias de la guía, la recta se alarga
-const TR=(()=>{const st0=CUR.straights.slice(),fin0=CUR.fin,add=[0,0,0,0];let fa=0;
+// ===== Pistas por tramos medidos (Rock Hill trazado real) =====
+// Portado de blender/build_rockhill_real.py (docs/pista_rockhill_real.md). Marco de la foto girada 30°: X a la derecha, Y hacia abajo, en metros
+// (en el juego x = X - 90, z = Y - 115). Cada tramo: puntos del centro [X, Y, ancho], peralte (curvas, con su centro C) y obstáculos
+// con las mismas operaciones de makeTR. Trazado medido en la foto (±0,5 m); obstáculos y alturas ≈ estimados (video 2021 + guía UCI).
+const SECDEF=(()=>{const D=Math.PI/180;
+  const arc=(C,R,a0,a1,w0,w1)=>{const n=Math.max(2,Math.floor(Math.abs((a1-a0)*D)*R/0.25)),o=[];
+    for(let k=0;k<=n;k++){const a=(a0+(a1-a0)*k/n)*D;o.push([C[0]+R*Math.cos(a),C[1]+R*Math.sin(a),w0+(w1-w0)*k/n]);}return o;};
+  const ellipse=(C,rx,ry,a0,a1,wx,wy)=>{const n=Math.max(2,Math.floor(Math.abs((a1-a0)*D)*(rx+ry)/2/0.25)),o=[];   // la curva 2 PRO es ovalada en la foto
+    for(let k=0;k<=n;k++){const a=(a0+(a1-a0)*k/n)*D;o.push([C[0]+rx*Math.cos(a),C[1]+ry*Math.sin(a),wx*Math.cos(a)**2+wy*Math.sin(a)**2]);}return o;};
+  const hill=(b,d,L,w0,w1)=>{const m=Math.hypot(d[0],d[1]),dx=d[0]/m,dy=d[1]/m;return[[b[0]-L*dx,b[1]-L*dy,w0],[b[0]-5*dx,b[1]-5*dy,w0],[b[0],b[1],w1]];};
+  const T1C=[144.5,136.0],T2AC=[80.5,112.5],T2PC=[62.8,101.6],T3C=[151.0,96.6];
+  const S={
+    RAMPA_PRO:{k:hill([91.0,134.8],[0.985,0.1724],24.5,10,10),ops:[['ramp',RAMP8]],hill:true},
+    RAMPA_AM:{k:hill([80.5,144.75],[0.9988,0.0499],19.0,10,9.2),ops:[['ramp',RAMP5]],hill:true},
+    R1_PRO:{k:[[91,134.8,9.4],[104,135.45,8.5],[118,139.25,7.5]],ops:[['f',4],['db',2.0,4.0,4.0,3.2,4.5],['f',1],['R',1,0.55,5]]},
+    R1_AM:{k:[[80.5,144.75,9.2],[92,144.4,8.8],[104,144.95,10.5],[118,146.65,7.3]],ops:[['f',5],['tb',1.4,4,5,4],['f',6],['R',1,0.5,6]]},
+    R1:{k:[[118,142.9,14.8],[126,144.5,13.0],[134,145.1,11.4],[144.5,145.5,9.0]],ops:[['f',2.5],['su',2.1,4.0,3.0,2.5,1.5,5,5]]},
+    C1:{k:arc(T1C,9.5,90,-90,9.0,10.0),C:T1C,bank:31,ops:[]},
+    R2:{k:[[144.5,126.5,10.0],[138,125.45,9.9],[134,125.0,10.2],[128,123.75,10.7]],ops:[]},
+    R2_PRO:{k:[[128,121.05,5.6],[121,119.9,5.8],[114,119.1,6.0],[106,117.65,6.0],[98,116.15,6.0],[90,114.6,6.0],[78,113.4,6.0]],
+      ops:[['f',5],['su',1.6,4,3.2,1.9,1.5,3,4],['db',1.8,3.3,5.5,3.5,4.5],['kick',2.0,4.5]]},
+    R2_AM:{k:[[128,126.4,5.4],[118,126.95,5.8],[110,126.05,5.5],[98,124.15,5.5],[86,122.75,5.5],[80.5,121.05,5.5]],
+      ops:[['f',1],['tb',1.9,3.6,3.0,2.5],['R',1,0.5,4],['f',2.7],['db',1.8,4,3.2,2.8,3],['su',1.5,3.5,2.2,2.0,1.8,4,3]]},
+    HUECO:{k:[[78,113.4,6.0],[69.4,110.9,7.1]],gap:true,ops:[]},                  // salto PRO de 9 m: sin piso, pasa por encima de la curva 2 AMATEUR
+    CAIDA_PRO:{k:[[69.4,110.9,7.2],[62.8,110.55,7.2]],ops:[['land',1.5,4.5]]},
+    C2_PRO:{k:ellipse(T2PC,8.35,8.95,90,270,5.9,7.2),C:T2PC,bank:28,ops:[]},
+    C2_AM:{k:arc(T2AC,8.55,90,270,5.5,5.5),C:T2AC,bank:24,ops:[]},
+    R3_PRO:{k:[[62.8,92.65,7.2],[70,93.0,6.6],[82,93.5,6.2],[94,95.0,6.2],[106,97.1,6.2],[118,99.1,6.0],[125,100.45,6.1]],
+      ops:[['f',13.5],['su',1.7,4.5,2.5,2.6,1.8,3.5,4],['R',4,1.2,7]]},
+    R3_AM:{k:[[80.5,103.95,5.5],[92,103.8,5.5],[102,103.95,5.5],[110,105.05,5.5],[118,106.05,5.5],[125,106.4,5.8]],
+      ops:[['f',9.5],['su',1.8,4,2.3,2.8,1.8,3.5,4.5],['f',0],['db',1.7,3.6,2.8,2.6,3.5]]},
+    R3:{k:[[125,103.35,11.9],[130,103.8,11.2],[138,104.85,9.9],[151,105.0,8.0]],ops:[['f',3],'SU']},
+    C3:{k:arc(T3C,8.4,90,-90,8.0,7.2),C:T3C,bank:36,ops:[]},
+    R4:{k:[[151,88.2,7.2],[142,88.0,6.6],[138,87.4,6.0],[130,86.8,6.0],[122,86.25,6.0],[114,85.1,6.0],[106,84.7,6.0],[98,83.65,6.0],[94,83.3,6.4],[85,82.8,8.0],[62,82.0,9.0]],
+      ops:[['f',9],['R',1,0.6,5.5],['f',1.5],['db',1.2,2.3,2.3,1.4,3],['R',1,0.6,5],['su',1.0,1.8,1.5,1.3,1.5,2.5,2.5],['R',1,0.6,4.5]]}};
+  return{S,O:[90,115],META:53.1,   // meta: 53,1 m después de la curva 3 (línea blanca de la foto)
+    // tramos de cada carril y en qué recta/curva del juego va cada uno (0 recta 1 … 6 recta final)
+    LANES:{pro:[['RAMPA_PRO',0],['R1_PRO',0],['R1',0],['C1',1],['R2',2],['R2_PRO',2],['HUECO',2],['CAIDA_PRO',2],['C2_PRO',3],['R3_PRO',4],['R3',4],['C3',5],['R4',6]],
+           am:[['RAMPA_AM',0],['R1_AM',0],['R1',0],['C1',1],['R2',2],['R2_AM',2],['C2_AM',3],['R3_AM',4],['R3',4],['C3',5],['R4',6]]},
+    OWN:{pro:['RAMPA_PRO','R1_PRO','R2_PRO','CAIDA_PRO','C2_PRO','R3_PRO'],am:['RAMPA_AM','R1_AM','R2_AM','C2_AM','R3_AM']}};})();
+function makeSecTR(lane){
+  const DEF=SECDEF,S=DEF.S,box=(src,r)=>{const n=src.length,o=new Float32Array(n);const g=i=>src[clamp(i,0,n-1)];let acc=0;for(let i=-r;i<=r;i++)acc+=g(i);for(let i=0;i<n;i++){o[i]=acc/(2*r+1);acc+=g(i+r+1)-g(i-r);}return o;};
+  const chaikin=P=>{for(let t=0;t<3;t++){const Q=[P[0]];for(let i=0;i<P.length-1;i++){const a=P[i],b=P[i+1];Q.push(a.map((v,j)=>0.75*v+0.25*b[j]),a.map((v,j)=>0.25*v+0.75*b[j]));}Q.push(P[P.length-1]);P=Q;}return P;};
+  const lin=(xs,ys,x,j)=>{while(j.j<xs.length-2&&xs[j.j+1]<x)j.j++;const a=xs[j.j],b=xs[j.j+1];const t=b>a?clamp((x-a)/(b-a),0,1):0;return ys[j.j]+(ys[j.j+1]-ys[j.j])*t;};
+  // centro del tramo cada ~DS m
+  const center=sec=>{let P=sec.k.map(p=>p.slice());if(P.length>2&&!sec.C&&!sec.hill)P=chaikin(P);
+    const s=[0];for(let i=1;i<P.length;i++)s.push(s[i-1]+Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]));
+    const L=s[s.length-1],n=Math.max(2,Math.round(L/DS)+1),g=[],X=[],Y=[],Wd=[],j1={j:0},j2={j:0},j3={j:0};
+    for(let i=0;i<n;i++){const a=L*i/(n-1);g.push(a);X.push(lin(s,P.map(p=>p[0]),a,j1));Y.push(lin(s,P.map(p=>p[1]),a,j2));Wd.push(lin(s,P.map(p=>p[2]),a,j3));}
+    return{g,X,Y,W:Wd,L,n};};
+  // alto del suelo a lo largo del tramo (mismas operaciones que makeTR + rampa, patada y caída)
+  const profile=(name,ops,L,RZ,s0)=>{let pts=[[0,0]],cur=0,endFree=false;const P=(s,h)=>pts.push([s,h]);
+    const flatTo=s=>{if(s<cur-1e-6)throw new Error(name+': obstáculos solapados');cur=s;P(s,0);};
+    const dbl=(H,face,gap,land,back)=>{const lip=cur+face;P(lip,H);P(lip+0.6,H*0.94);P(lip+0.6+gap,H*0.32);P(lip+0.6+gap+land,H);P(lip+1.2+gap+land,H*0.96);cur=lip+1.2+gap+land+back;P(cur,0);};
+    const table=(H,face,top,back)=>{const c=cur;P(c+face,H);P(c+face+top,H);cur=c+face+top+back;P(cur,0);};
+    const rollers=(n,H,len)=>{RZ.push([s0+cur-1,s0+cur+n*len+1]);for(let i=0;i<n;i++){const c=cur;for(let k=1;k<=10;k++)P(c+len*k/10,H*0.5*(1-Math.cos(2*Math.PI*k/10)));cur=c+len;}};
+    const stepUp=(H1,face,gap,H2,climb,top,back)=>{const lip=cur+face;P(lip,H1);P(lip+0.6,H1*0.94);P(lip+0.6+gap,H1*0.55);P(lip+0.6+gap+climb,H2);P(lip+0.6+gap+climb+top,H2);cur=lip+0.6+gap+climb+top+back;P(cur,0);};
+    const trans=(H,face)=>{const c=cur;P(c+face*0.45,H*0.22);P(c+face*0.75,H*0.58);};
+    const NAMED={D1:()=>dbl(2.0,4.5,4.4,3.4,6.5),D3:()=>dbl(1.8,4.2,3.4,3,5),SU:()=>stepUp(1.5,4,1.8,2.0,2.0,5,6)};
+    for(const op of ops){if(typeof op==='string')NAMED[op]();else if(op[0]==='ramp'){pts=op[1].map(p=>p.slice());cur=pts[pts.length-1][0];}
+      else if(op[0]==='land'){const [H,ln]=op.slice(1);pts=[[0,H],[0.5,H*0.96],[ln,0]];cur=ln;}
+      else if(op[0]==='kick'){const [H,face]=op.slice(1);flatTo(L-face);trans(H,face);P(L,H);cur=L;endFree=true;}
+      else if(op[0]==='f')flatTo(cur+op[1]);else if(op[0]==='R')rollers(op[1],op[2],op[3]);else if(op[0]==='su'){trans(op[1],op[2]);stepUp(...op.slice(1));}
+      else if(op[0]==='db')dbl(...op.slice(1));else if(op[0]==='tb')table(...op.slice(1));}
+    if(cur>L+0.05)throw new Error(name+': los obstáculos no caben');if(!endFree&&cur<L)flatTo(L);
+    const n=Math.max(2,Math.round(L/DS)+1),raw=new Float32Array(n);let j=0;
+    for(let i=0;i<n;i++){const s=L*i/(n-1);while(j<pts.length-2&&pts[j+1][0]<=s)j++;const a=pts[j],b=pts[j+1];const t=b[0]>a[0]?clamp((s-a[0])/(b[0]-a[0]),0,1):0;raw[i]=a[1]+(b[1]-a[1])*t;}
+    return box(box(raw,11),11);};
+  // carril completo: une los tramos y lo pasa a una muestra cada DS m
+  const RZ=[],own=[],segL=[0,0,0,0,0,0,0],segD=[0,0,0,0,0,0,0],QS=[],QX=[],QZ=[],QW=[],QH=[],QB=[],QD=[],QG=[],QM=[];let s0=0,hole=null,meta=0;
+  // bordes izquierdo y derecho de cada tramo; donde un carril se separa o se junta (el centro salta 2,6-3,8 m) cada borde se
+  // lleva de a poco en 12 m al del tramo siguiente: el carril se abre o se cierra como un embudo, sin saltos
+  const parts=[];
+  DEF.LANES[lane].forEach(([nm,seg],li,arr)=>{const sec=S[nm],c=center(sec),H=sec.gap?new Float32Array(c.n):profile(nm,sec.ops,c.L,RZ,s0);
+    const n=c.n,LX=[],LZ=[],RX=[],RZ2=[];
+    for(let i=0;i<n;i++){const a=Math.max(0,i-1),b=Math.min(n-1,i+1),ps=Math.atan2(c.Y[b]-c.Y[a],c.X[b]-c.X[a]),w=c.W[i]/2;
+      LX.push(c.X[i]-Math.sin(ps)*w);LZ.push(c.Y[i]+Math.cos(ps)*w);RX.push(c.X[i]+Math.sin(ps)*w);RZ2.push(c.Y[i]-Math.cos(ps)*w);}
+    let dir=0;if(sec.C){const m=n>>1,ps=Math.atan2(c.Y[m+1]-c.Y[m-1],c.X[m+1]-c.X[m-1]);dir=Math.sign(-Math.sin(ps)*(c.X[m]-sec.C[0])+Math.cos(ps)*(c.Y[m]-sec.C[1]));}
+    if(li){const p=parts[li-1],e=p.n-1,dl=[LX[0]-p.LX[e],LZ[0]-p.LZ[e]],dr=[RX[0]-p.RX[e],RZ2[0]-p.RZ[e]];
+      if(Math.hypot(...dl)>0.3||Math.hypot(...dr)>0.3){const bl=Math.min(12,c.L*0.5);
+        for(let i=0;i<n&&c.g[i]<bl;i++){const f=1-sstep(c.g[i]/bl);LX[i]-=dl[0]*f;LZ[i]-=dl[1]*f;RX[i]-=dr[0]*f;RZ2[i]-=dr[1]*f;}
+        if(DEF.OWN[lane].includes(arr[li-1][0])&&!DEF.OWN[lane].includes(nm)&&!sec.gap)p.ext=bl;}}   // al juntarse, el carril propio se dibuja hasta el final del embudo
+    parts.push({nm,seg,sec,c,H,n,LX,LZ,RX,RZ:RZ2,dir,s0});
+    if(sec.gap)hole=[s0,s0+c.L];segL[seg]+=c.L;if(dir)segD[seg]=dir;if(nm==='R4')meta=s0+DEF.META;s0+=c.L;});
+  parts.forEach((p,li)=>{const {sec,c,H,n}=p,bm=(sec.bank||0)*Math.PI/180,last=li===parts.length-1;
+    for(let i=0;i<n-(last?0:1);i++){const a=c.g[i];QS.push(p.s0+a);QX.push((p.LX[i]+p.RX[i])/2-DEF.O[0]);QZ.push((p.LZ[i]+p.RZ[i])/2-DEF.O[1]);
+      QW.push(Math.hypot(p.LX[i]-p.RX[i],p.LZ[i]-p.RZ[i])/2);QH.push(H[i]);
+      QB.push(bm?bm*(0.86+0.24*sstep((a/c.L-0.3)/0.45))*sstep(a/9)*sstep((c.L-a)/9):0);QD.push(p.dir);QG.push(sec.gap?1:0);QM.push(bm);}
+    if(DEF.OWN[lane].includes(p.nm))own.push([p.s0,p.s0+c.L+(p.ext||0)]);});
+  const END=s0,N=Math.ceil(END/DS)+2,X=new Float32Array(N),Z=new Float32Array(N),PS=new Float32Array(N),HW=new Float32Array(N),H=new Float32Array(N),BK=new Float32Array(N),DIR=new Int8Array(N),BKM=new Float32Array(N);
+  {const j={j:0},j2={j:0},j3={j:0},j4={j:0},j5={j:0};let q=0;
+    for(let i=0;i<N;i++){const s=Math.min(END,i*DS);X[i]=lin(QS,QX,s,j);Z[i]=lin(QS,QZ,s,j2);HW[i]=lin(QS,QW,s,j3);H[i]=lin(QS,QH,s,j4);BK[i]=lin(QS,QB,s,j5);
+      while(q<QS.length-1&&QS[q+1]<=s)q++;DIR[i]=QD[q];BKM[i]=QM[q];}}
+  for(let i=0;i<N;i++){const a=Math.max(0,i-2),b=Math.min(N-1,i+2);PS[i]=Math.atan2(Z[b]-Z[a],X[b]-X[a]);if(i)while(PS[i]-PS[i-1]>Math.PI)PS[i]-=2*Math.PI;if(i)while(PS[i]-PS[i-1]<-Math.PI)PS[i]+=2*Math.PI;}
+  const K0=new Float32Array(N);for(let i=0;i<N;i++){const a=Math.max(0,i-10),b=Math.min(N-1,i+10);K0[i]=b>a?-(PS[b]-PS[a])/((b-a)*DS):0;}
+  const K=box(K0,20);
+  const D1=new Float32Array(N),D2=new Float32Array(N);
+  for(let i=0;i<N;i++)D1[i]=(H[Math.min(N-1,i+1)]-H[Math.max(0,i-1)])/(2*DS);
+  for(let i=0;i<N;i++)D2[i]=(D1[Math.min(N-1,i+1)]-D1[Math.max(0,i-1)])/(2*DS);
+  const lips=[];
+  for(let i=20;i<N-20;i++){if(i*DS<25)continue;if(hole&&i*DS>hole[0]-0.5&&i*DS<hole[1]+1)continue;if(D2[i]<-0.35&&H[i]>0.4&&D1[i]>-0.15){let m=true;for(let k=-10;k<=10;k++)if(D2[i+k]<D2[i]){m=false;break;}if(m&&(!lips.length||i*DS-lips[lips.length-1]>2))lips.push(i*DS);}}
+  if(hole){const kl=hole[0];if(!lips.some(l=>Math.abs(l-kl)<1.5))lips.push(kl-0.05);lips.sort((a,b)=>a-b);}   // la patada del salto PRO termina en el borde del hueco
+  const samp=(A,s)=>{let f=s/DS;if(f<=0)return A[0];if(f>=N-1)return A[N-1];const i=f|0,t=f-i;return A[i]+(A[i+1]-A[i])*t;};
+  const idx=s=>clamp(Math.round(s/DS),0,N-1);
+  const B=[0];for(const L of segL)B.push(B[B.length-1]+L);const segs=segL.map((L,k)=>[L,k%2?segD[k]||1:0]);
+  const bermFrac=s=>{for(let k=1;k<segs.length;k+=2){if(s>=B[k]&&s<B[k+1])return(s-B[k])/(B[k+1]-B[k]);}return -1;};
+  const inRoll=s=>{for(const z of RZ)if(s>=z[0]&&s<=z[1])return true;return false;};
+  return{B,END,N,H,X,Z,PS,DIR,BK,lips,segs,GAPS:[],RZ,BJ:[],inRoll,k:s=>samp(K,s),bermFrac,inGap:()=>false,hw:s=>samp(HW,s),
+    h:s=>samp(H,s),dh:s=>samp(D1,s),d2h:s=>D2[idx(s)],dir:s=>DIR[idx(s)],bank:s=>samp(BK,s),bmax:s=>BKM[idx(s)]||BMAX,psi:s=>samp(PS,s),x:s=>samp(X,s),z:s=>samp(Z,s),
+    rise(s,u){const d=DIR[idx(s)];if(!d)return 0;const hw=samp(HW,s),q=clamp(hw-d*u,0,2*hw);return Math.tan(samp(BK,s))*(0.55*q+0.225*q*q/(2*hw));},
+    nextLip(s){for(const l of lips)if(l>s-0.3)return l;return null;},
+    inBerm(s){return DIR[idx(s)]!==0;},
+    hole:s=>!!hole&&s>hole[0]&&s<hole[1],holeR:hole,own,meta,lane,sb:S[DEF.LANES[lane][0][0]].ops[0][1].slice(-1)[0][0]};
+}
+// si un programa de obstáculos no cabe con las distancias de la guía, la recta se alarga (las pistas por tramos ya vienen medidas)
+const TR=CUR.sec?makeSecTR(CUR.sec):(()=>{const st0=CUR.straights.slice(),fin0=CUR.fin,add=[0,0,0,0];let fa=0;
   for(let it=0;it<40;it++){CUR.straights=st0.map((v,i)=>v+add[i]);FIN=fin0+add[0]+add[1]+add[2]+fa;
     const tot=CUR.straights.reduce((a,b)=>a+b,0)+3*Math.PI*RB;if(tot-FIN<36){add[3]+=Math.ceil(36-(tot-FIN));continue;}
     try{const T=makeTR();CUR.fin=FIN;return T;}catch(e){const m=/recta (\d)/.exec(e.message);if(m){add[+m[1]-1]+=4;continue;}if(/meta/.test(e.message)){fa+=3;add[3]+=3;continue;}throw e;}}
   throw new Error('no se pudo armar la pista');})();
+if(CUR.sec)FIN=CUR.fin=Math.round(TR.meta*10)/10;
+const TRALT=CUR.sec?makeSecTR(CUR.sec==='pro'?'am':'pro'):null;   // el otro carril (se dibuja al lado; nadie corre por él)
 
 function newRider(o){return Object.assign({s:4.48,u:0,v:0,air:false,vx:0,vy:0,y:8,lv:0,lock:0,popCD:0,crashT:0,airT:0,slide:0,st:100,P:1950,F:820,
   pedaling:false,pumping:false,absorbedTakeoff:false,leg:100,ap:0,slipM:0,grip:0,manual:false,finishT:null,grito:0,crank:0,plan:null,planLip:null,aiT:0,react:0.2,started:false,
@@ -878,7 +993,8 @@ let trackMesh=null;
       col.push(c.r,c.g,c.b);uv.push(u/1.1,s/1.2);
     }
   }
-  for(let i=0;i<rows-1;i++)for(let k=0;k<nc-1;k++){const a=i*nc+k,b=a+1,d=a+nc,e=d+1;ind.push(a,d,b,b,d,e);}
+  for(let i=0;i<rows-1;i++){if(TR.hole&&TR.hole((i+0.5)*step))continue;   // salto PRO de Rock Hill: sin piso (abajo pasa la curva 2 amateur)
+    for(let k=0;k<nc-1;k++){const a=i*nc+k,b=a+1,d=a+nc,e=d+1;ind.push(a,d,b,b,d,e);}}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
   g.setIndex(ind);g.computeVertexNormals();
   {const tm=new THREE.Mesh(g,dirtMat());tm.receiveShadow=true;trackGroup.add(tm);trackMesh=tm;}
@@ -917,7 +1033,7 @@ function ribbon(rows,nc,colFn){ // rows: [{s,u0,u1,y}] → malla de tierra
   for(let i=0;i<rows.length-1;i++)for(let k=0;k<nc-1;k++){const a=i*nc+k,b=a+1,d=a+nc,e=d+1;ind.push(a,d,b,b,d,e);}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(ind);g.computeVertexNormals();
   const m=new THREE.Mesh(g,dirtMat());m.receiveShadow=true;trackGroup.add(m);return m;}
-(function buildChallenge(){if(CUR.mode==='redbull')return;
+(function buildChallenge(){if(CUR.mode==='redbull'||CUR.sec)return;
   const cd=new THREE.Color(CUR.dirt).offsetHSL(0,-0.03,0.04),cs=new THREE.Color(0x4a4c55);
   const colF=(c,r,edge)=>{if(edge)c.setHex(0xeeeeee);else{c.copy(r.s<r.hb?cs:cd);c.multiplyScalar(0.92+Math.random()*0.12);}};
   // rampa de 5 m al lado de la de 8 m: arranca más afuera y se une a la recta 1 al pie de la rampa
@@ -930,17 +1046,6 @@ function ribbon(rows,nc,colFn){ // rows: [{s,u0,u1,y}] → malla de tierra
   surf(0.6,side*11.1,6.6,sg.position);sg.rotation.y=-TR.psi(0.6);trackGroup.add(sg);
   const sp=new THREE.Mesh(new THREE.PlaneGeometry(6,0.8),new THREE.MeshBasicMaterial({map:textTex('PRO · 8 M','#0b2a1a','#7CFFB2',512,80),side:THREE.DoubleSide}));
   surf(0.6,-side*1.5,TR.h(0)+5.3,sp.position);sp.rotation.y=-TR.psi(0.6);trackGroup.add(sp);
-  if(CUR.alt){const keep=CUR.prog;let T2=null;CUR.prog=CUR.alt;try{T2=makeTR();}catch(e){}CUR.prog=keep;if(!T2)return;
-    // la otra línea (pro o amateur) corre al costado de las rectas 1 a 3, separada por 1 m de césped; se une a la pista en los extremos
-    [[0,side,26],[1,-side,4],[2,-side,4]].forEach(([k,sd,a0])=>{const a=TR.B[2*k]+a0,b=k===1&&TR.BJ.length?(TR.BJ[0][0]+TR.BJ[0][1])/2:TR.B[2*k+1]-4,rows=[];
-      for(let sv=a;sv<=b;sv+=0.5){const join=Math.min(sstep((sv-a)/8),sstep((b-sv)/8)),inner=TR.hw(sv)+0.1+1.0*join;
-        rows.push({s:sv,u0:sd*inner,u1:sd*(inner+5*join+0.01),y:TR.h(sv)*(1-join)+T2.h(sv)*join,hb:-1});}
-      if(k===1&&TR.BJ.length){const [g0,g1]=TR.BJ[0];rows.length=0;   // el carril challenger cruza por el hueco del salto a la curva, de un lado al otro, por debajo de los PRO
-        for(let sv=a;sv<=g1;sv+=0.25){const join=sstep((sv-a)/8),x=clamp((sv-g0)/(g1-g0),0,1),c=sd*(TR.hw(sv)+0.1+1.0*join+2.5*join)*(1-2*x),w=2.5*join+0.01;
-          rows.push({s:sv,u0:c-w,u1:c+w,y:x>0?TR.h(sv)+0.03:lerp(TR.h(sv)*(1-join)+T2.h(sv)*join,0.13,sstep((sv-g0+6)/6)),hb:-1});}}
-      ribbon(rows,9,colF);});
-    const s3=new THREE.Mesh(new THREE.PlaneGeometry(4,0.7),new THREE.MeshBasicMaterial({map:textTex(TRACK_ID==='rockhill'?'AMATEUR':'PRO','#1f2a44','#ffd21a',512,80),side:THREE.DoubleSide}));
-    const sa=TR.B[2]+10;surf(sa,-side*(TR.hw(sa)+4.5),2.2,s3.position);s3.rotation.y=-TR.psi(sa);trackGroup.add(s3);return;}
   // recta 2 dividida: lado challenge (rollers que se pueden pasar sin saltar) separado 1 m del lado pro
   const a=TR.B[2]+6,b=TR.B[3]-8,sd=-side,rows2=[];
   for(let sv=a;sv<=b;sv+=0.5){const t=(sv-a)/(b-a),join=Math.min(sstep(t/0.18),sstep((1-t)/0.18));let y=0;if(t>0.2&&t<0.85){const q=((sv-a)%6)/6;y=0.55*0.5*(1-Math.cos(2*Math.PI*q));}
@@ -948,10 +1053,34 @@ function ribbon(rows,nc,colFn){ // rows: [{s,u0,u1,y}] → malla de tierra
   ribbon(rows2,5,colF);
   const s2=new THREE.Mesh(new THREE.PlaneGeometry(4,0.7),new THREE.MeshBasicMaterial({map:textTex('CHALLENGE','#1f2a44','#ffd21a',512,80),side:THREE.DoubleSide}));
   surf(a+14,sd*(TR.hw(a+14)+2.8),1.8,s2.position);s2.rotation.y=-TR.psi(a+14);trackGroup.add(s2);})();
+// pistas por tramos (Rock Hill): la otra línea (PRO o AMATEUR) con su forma medida, su peralte, su rampa y su partidor; se dibujan sus tramos propios
+const nearAlt=(x,z,d)=>{if(!TRALT)return false;for(const [a,b] of TRALT.own)for(let sv=a;sv<=b;sv+=1.5){const dx=TRALT.x(sv)-x,dz=TRALT.z(sv)-z;if(dx*dx+dz*dz<(d+TRALT.hw(sv))**2)return true;}return false;};
+(function buildSecAlt(){if(!TRALT)return;const T=TRALT,step=0.25;
+  const cD=new THREE.Color(CUR.dirt),cA=new THREE.Color(0x56575e),cS=new THREE.Color(0x4a4c55),cG=new THREE.Color(0x4f7a2e),cC=new THREE.Color(0xf2f2f2),c=new THREE.Color();
+  for(const [a,b] of T.own){const pos=[],col=[],uv=[],ind=[];let rows=0,nc=0;
+    for(let sv=a;;sv=Math.min(b,sv+step)){const h=T.h(sv),hw=T.hw(sv),p=T.psi(sv),nx=Math.sin(p),nz=-Math.cos(p),cx=T.x(sv),cz=T.z(sv),bf=clamp(T.bank(sv)/BMAX*3,0,1);
+      const eL=h+T.rise(sv,hw),eR=h+T.rise(sv,-hw),shL=hw+0.35+Math.max(1.2,eL*1.3),shR=hw+0.35+Math.max(1.2,eR*1.3);
+      const us=[-shR,-hw-0.35];for(let k=0;k<=8;k++)us.push(-hw+k*hw/4);us.push(hw+0.35,shL);nc=us.length;
+      us.forEach((u,k)=>{const e=k===0||k===nc-1,lip=k===1||k===nc-2,y=e?-0.05:lip?(u>0?eL:eR)+0.1:h+T.rise(sv,u);pos.push(cx+u*nx,y,cz+u*nz);
+        if(e)c.copy(cG).lerp(cD,0.3);else if(lip)c.copy(cD).lerp(cC,0.25);else{c.copy(sv<T.sb?cS:cD).lerp(cA,bf);c.multiplyScalar(0.93+Math.random()*0.1);}col.push(c.r,c.g,c.b);uv.push(u/1.1,sv/1.2);});
+      rows++;if(sv>=b)break;}
+    for(let i=0;i<rows-1;i++)for(let k=0;k<nc-1;k++){const q=i*nc+k;ind.push(q,q+nc,q+1,q+1,q+nc,q+nc+1);}
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
+    g.setIndex(ind);g.computeVertexNormals();const m=new THREE.Mesh(g,dirtMat());m.receiveShadow=true;trackGroup.add(m);}
+  // partidor de la otra línea: reja, techo y cartel
+  const at=(sv,u,y,o)=>{const p=T.psi(sv);return o.set(T.x(sv)+u*Math.sin(p),y,T.z(sv)-u*Math.cos(p));},SH=T.h(0),hw=T.hw(5),yaw=-T.psi(2);
+  const bar=new THREE.Mesh(new THREE.BoxGeometry(0.12,0.5,hw*2),new THREE.MeshLambertMaterial({color:0xd8d8d8}));at(5.05,0,SH+0.25,bar.position);bar.rotation.y=yaw;trackGroup.add(bar);
+  const roof=new THREE.Mesh(new THREE.BoxGeometry(6,0.15,hw*2+1),new THREE.MeshLambertMaterial({color:0x1f3a8a}));at(2.4,0,SH+3.8,roof.position);roof.rotation.y=yaw;trackGroup.add(roof);
+  for(const [sx,sd] of [[0,-1],[0,1],[5,-1],[5,1]]){const po=new THREE.Mesh(new THREE.BoxGeometry(0.18,3.8,0.18),new THREE.MeshLambertMaterial({color:0x333333}));at(sx,sd*(hw+0.2),SH+1.9,po.position);trackGroup.add(po);}
+  const base=new THREE.Mesh(new THREE.BoxGeometry(5.4,SH,hw*2+0.4),new THREE.MeshLambertMaterial({color:0x5a5f68}));at(2.6,0,SH/2-0.02,base.position);base.rotation.y=yaw;trackGroup.add(base);
+  const lbl=(txt,sv,u,y)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(5,0.8),new THREE.MeshBasicMaterial({map:textTex(txt,'#1f2a44','#ffd21a',512,80),side:THREE.DoubleSide}));at(sv,u,y,m.position);m.rotation.y=-T.psi(sv);trackGroup.add(m);};
+  lbl(T.lane==='am'?'AMATEUR · 5 M':'PRO · 8 M',0.6,0,SH+4.6);
+  const sp=new THREE.Mesh(new THREE.PlaneGeometry(5,0.8),new THREE.MeshBasicMaterial({map:textTex(TR.lane==='am'?'AMATEUR · 5 M':'PRO · 8 M','#0b2a1a','#7CFFB2',512,80),side:THREE.DoubleSide}));
+  surf(0.6,0,TR.h(0)+4.6,sp.position);sp.rotation.y=-TR.psi(0.6);trackGroup.add(sp);})();
 const backMat=new THREE.MeshLambertMaterial({color:0x2a2a30});
 (function(){const g=new THREE.PlaneGeometry(3.4,0.9);
   for(let si=0;si<TR.segs.length;si+=2){const a=TR.B[si]+(si===0?26:6),b=TR.B[si+1]-6;let k=0;
-    for(let s=a;s<b;s+=13,k++)for(const side of [-1,1]){const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({side:THREE.FrontSide}));const bk=new THREE.Mesh(g,backMat);bk.rotation.y=Math.PI;m.add(bk);placeAlong(m,s,side*(HALF+0.9),0.6,true);m.userData.k=k+(side>0?2:0);banners.push(m);trackGroup.add(m);}}})();
+    for(let s=a;s<b;s+=13,k++)for(const side of [-1,1]){const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({side:THREE.FrontSide}));const bk=new THREE.Mesh(g,backMat);bk.rotation.y=Math.PI;m.add(bk);placeAlong(m,s,side*(HALF+0.9),0.6,true);if(nearAlt(m.position.x,m.position.z,1.2))continue;m.userData.k=k+(side>0?2:0);banners.push(m);trackGroup.add(m);}}})();
 const bannerTexCache={};
 function setBanners(tod){const set=bannerSets[tod];banners.forEach((m,i)=>{const d=set[(m.userData.k+i)%set.length];const key=d.join('|');if(!bannerTexCache[key])bannerTexCache[key]=textTex(d[0],d[1],d[2]);m.material.map=bannerTexCache[key];m.material.needsUpdate=true;});}
 
@@ -1003,7 +1132,7 @@ gateInput.addEventListener('change',()=>{const f=gateInput.files&&gateInput.file
   const im=new THREE.InstancedMesh(new THREE.BoxGeometry(0.07,0.55,0.07),new THREE.MeshLambertMaterial({color:0xffffff}),st.length);const m4=new THREE.Matrix4(),q=new THREE.Quaternion(),sc=new V3(1,1,1);
   st.forEach((p,i)=>{surf(p[0],p[1],TR.h(p[0])+0.38,tmpV);m4.compose(tmpV,q,sc);im.setMatrixAt(i,m4);im.setColorAt(i,new THREE.Color(i%4<2?0xffffff:0x1550c8));});trackGroup.add(im);})();
 /* ---- protecciones en peraltes ---- */
-(function(){const pads=[];for(let si=1;si<TR.segs.length;si+=2){const a=TR.B[si],b=TR.B[si+1],dir=TR.segs[si][1];for(let s=a+1;s<b-1;s+=1.4)pads.push([s,-dir*(TR.hw(s)+0.45)]);}
+(function(){const pads=[];for(let si=1;si<TR.segs.length;si+=2){const a=TR.B[si],b=TR.B[si+1],dir=TR.segs[si][1];for(let s=a+1;s<b-1;s+=1.4){if(TRALT){surf(s,-dir*(TR.hw(s)+0.45),0,tmpV);if(nearAlt(tmpV.x,tmpV.z,0.6))continue;}pads.push([s,-dir*(TR.hw(s)+0.45)]);}}
   const im=new THREE.InstancedMesh(new THREE.BoxGeometry(1.25,0.9,0.35),new THREE.MeshLambertMaterial({color:0xffffff}),pads.length);const m4=new THREE.Matrix4(),q=new THREE.Quaternion(),e=new THREE.Euler(),sc=new V3(1,1,1);
   pads.forEach((p,i)=>{const s=p[0],u=p[1];surf(s,u,TR.h(s)+0.55,tmpV);e.set(0,-TR.psi(s),0);q.setFromEuler(e);m4.compose(tmpV,q,sc);im.setMatrixAt(i,m4);im.setColorAt(i,new THREE.Color(i%2?0x1550c8:0xffd21a));});
   trackGroup.add(im);})();
@@ -1015,9 +1144,9 @@ function stand(s0,s1,side,off){const n=6;for(let k=0;k<n;k++){const sm=(s0+s1)/2
   const p=TR.psi(sm);surf(sm,side*(HALF+off+k*2.2),0.6+k*1.2,b.position);b.position.y=0.6+k*1.2;b.rotation.y=-p;b.material.map.repeat.set(len/12,1);trackGroup.add(b);for(let q=0;q<len;q+=6){surf(s0+q,side*(HALF+off+k*2.2),0,tmpV2);crowdPts.push([tmpV2.x,1.2+k*1.2,tmpV2.z]);}
     for(let q=0.4;q<len-0.3;q+=0.62){if(Math.random()<0.2)continue;surf(s0+q,side*(HALF+off+k*2.2)+rnd(-0.25,0.25),0,tmpV2);const tx=TR.x(s0+q),tz=TR.z(s0+q);crowdSeats.push([tmpV2.x,1.2+k*1.2,tmpV2.z,Math.atan2(tx-tmpV2.x,tz-tmpV2.z)]);}}
   const roof=new THREE.Mesh(new THREE.BoxGeometry(s1-s0,0.3,n*2.2+2),new THREE.MeshLambertMaterial({color:0xeeeeee}));const sm=(s0+s1)/2;surf(sm,side*(HALF+off+n*1.1),9.5,roof.position);roof.position.y=9.5;roof.rotation.y=-TR.psi(sm);trackGroup.add(roof);}
-stand(TR.B[6]+8,Math.min(TR.END-4,TR.B[6]+66),-1,9);stand(30,Math.min(TR.B[1]-10,95),-1,9);
+stand(TR.B[6]+8,Math.min(TR.END-4,TR.B[6]+66),-1,9);stand(30,Math.min(TR.B[1]-10,95),-1,TRALT?17:9);
 
-const cpts=[];for(let s=0;s<TR.END;s+=3)cpts.push([TR.x(s),TR.z(s)]);
+const cpts=[];for(let s=0;s<TR.END;s+=3)cpts.push([TR.x(s),TR.z(s)]);if(TRALT)for(let s=0;s<TRALT.END;s+=3)cpts.push([TRALT.x(s),TRALT.z(s)]);
 const farFromTrack=(x,z,d)=>{for(const p of cpts)if((p[0]-x)**2+(p[1]-z)**2<d*d)return false;return true;};
 const bbox=(()=>{let a=1e9,b=-1e9,c=1e9,d=-1e9;for(const p of cpts){a=Math.min(a,p[0]);b=Math.max(b,p[0]);c=Math.min(c,p[1]);d=Math.max(d,p[1]);}return{x0:a,x1:b,z0:c,z1:d,cx:(a+b)/2,cz:(c+d)/2};})();
 (function(){

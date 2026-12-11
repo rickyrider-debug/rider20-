@@ -77,5 +77,12 @@ Resumen de todo lo decidido y hecho en el chat de desarrollo, para que Claude (e
 1. Seguridad (prompt para la terminal): revisar accesos, LICENSE de derechos reservados, proteger `main`, decidir si el repo pasa a privado, Netlify solo desde `main`, buscar secretos. Verificación en dos pasos en GitHub y Netlify (la activa Rider).
 2. Agentes de Claude Code Game Studios: copiar solo `.claude/agents` y `.claude/skills`, sin su `CLAUDE.md` ni su configuración; no usar `/prototype` ni `/start` sobre este juego.
 3. IA que aprende de Rider (sección 4) y arreglo del `c.pop`.
-4. Rock Hill: recta 1 y partidores, luego pasar el diseño del editor al juego y quitar "ROCK HILL AM" del menú.
+4. Rock Hill: hecho (11-12-2026) con el trazado real de Blender (`docs/pista_rockhill_real.md`). Queda pendiente que el salto PRO de 9 m se pueda pasar (Rider decidió subirla tal cual).
 5. Fases 7 (audio) y 9 (optimización); fase 5 (otras pistas reales, por ejemplo la Metropista) pospuesta.
+
+## 9. Rock Hill con el trazado real (11-12-2026)
+- Rider pidió poner en el juego la pista del editor (la de Blender) tal cual y borrar la Rock Hill anterior.
+- Hecho: `rockhill` sale de `SECDEF` + `makeSecTR` (ver `docs/pista_rockhill_real.md`). Se corre por la línea PRO y la línea amateur se dibuja al lado; "ROCK HILL AM" sigue fuera del menú, como lo dejó la terminal. Se borró el programa de obstáculos anterior (también la recta 2 "pf" que había puesto la terminal) y la línea paralela (`CUR.alt`).
+- Las otras 11 pistas salen idénticas antes y después (se comparó altura, posición, ancho, peralte y labios). `tests/run_all.py`: ninguna prueba falla.
+- El salto PRO de 9 m casi no se pasa en carrera (llegan a ~30 km/h). Rider eligió subirla tal cual.
+- Editor de pistas: importa proyectos de Blender (.glb como guía, .json como pista con forma exacta) y trae esta Rock Hill incluida.
