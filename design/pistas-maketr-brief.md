@@ -50,9 +50,11 @@ curvatura `D2`, posición `X/Z`, rumbo, peralte `BK`, ancho y labios. Todo el ju
 - `rockhill`: Mundial 2024 · pista 2021, `R` 10, `banks` [31, 28, 36], rectas [107, 85, 100, 105], meta 451 m,
   lado PRO: cuádruple step-up/step-down a la curva 1, `bj` (salto a la curva 2), rodillos hondos en la recta 3
   (`['R',5,1.2,5]`), doble y step-up en la recta final.
-- `rockhillam`: pista aparte con las rectas 1 a 3 del lado amateur; comparte la recta final. Cada una dibuja la otra
-  línea al costado (`alt`).
-- **No hay un diseño nuevo definitivo.** Existen dos que no coinciden: `tools/editor_pista.html` y
+- La recta 2 PRO es el perfil de la malla `RHR_R2_PRO` de Blender (`Documents\blender\Untitled.blend`), corrido desde
+  el lado de asfalto: doble, step-up a la meseta de 1,9 m y loma; se pega con la pieza `['pf',[[m,alto],…]]` (perfil
+  libre punto por punto). El salto a la curva 2 (`bj`) sigue como antes.
+- ROCK HILL AM ya no es pista aparte ni está en el menú; su línea amateur solo se dibuja al costado (`TRACKS.rockhill.alt`).
+- **No hay un diseño completo definitivo** (solo la recta 2 viene de Blender). Existen dos que no coinciden: `tools/editor_pista.html` y
   `Desktop\sepa la bola\memoria-rock-hill`. Este documento no adopta ninguno.
 
 ## Riesgos

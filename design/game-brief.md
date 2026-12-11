@@ -70,8 +70,8 @@ la memoria de los rivales en cada pista. *(inferred (strong))*
 - [x] HUD y pantallas — `src/game.js:2325-2644`
 - [x] Tutorial en cámara lenta, repetición, menú de configuración, control y táctil — `src/game.js:1773-1830`, `1979-2017`
 - [ ] Audio, fase 7 (hoy: música chiptune y efectos sintetizados en `AU`, `src/game.js:452-527`)
-- [ ] IA que aprende la técnica de Rider por salto y curva + arreglo del `c.pop`
-- [ ] Rock Hill PRO + CHALLENGER (diseño sin decidir)
+- [x] IA que aprende la técnica de Rider por salto y curva + arreglo del `c.pop`
+- [ ] Rock Hill PRO + CHALLENGER (recta 2 PRO ya viene de Blender; el resto, sin decidir)
 
 ## Your systems
 - física · in the slice
@@ -107,8 +107,8 @@ la memoria de los rivales en cada pista. *(inferred (strong))*
 
 ## Build order
 1. El juego tal como está (todo lo `[x]`).
-2. Arreglo del `c.pop` + IA que aprende la técnica de Rider.
-3. IA élite con marca propia de la pista (`elite:true`) en lugar de `CUR.alt`.
+2. ~~Arreglo del `c.pop` + IA que aprende la técnica de Rider~~ (hecho).
+3. ~~IA élite con marca propia de la pista (`elite:true`)~~ (hecho).
 4. Decidir el diseño de Rock Hill y pasarlo al juego.
 5. Decisiones 1 a 4, cuando Rider lo diga.
 6. Arreglar `AU.jingle(true)` en `tutNext`.

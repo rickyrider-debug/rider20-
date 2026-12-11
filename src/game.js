@@ -65,12 +65,13 @@ Object.assign(TRACKS,{
     banners:[['SANTIAGO DEL ESTERO','#74b8f0','#fff'],['ARGENTINA','#fff','#74b8f0'],['UCI BMX WORLD CUP','#111','#ffd21a']],
     prog:[[['to',30],'D1',['f',4],['R',3,0.75,10],['f',3],'T1'],[['f',6],'D3',['f',4],'D2',['f',4],['R',1,0.6,8]],[['f',6],'SU',['f',4],'T2'],[['f',6],['R',4,0.65,6.5]]]},
   rockhill:{mode:'worlds',elite:true,date:'Mundial 2024 · pista 2021',name:'ROCK HILL',venue:'Novant Health BMX Supercross · Rock Hill, EE. UU.',R:10,bank:26,banks:[31,28,36],start:RAMP8,straights:[107,85,100,105],fin:451,dirt:0xa86a40,
-    info:'Rehecha en 2021: lado PRO con cuádruple step-up/step-down a la curva 1, rodillos muy hondos en la recta 3 y una última curva nueva y enorme. Al lado corre el lado amateur. Mundiales de 2017 y 2024.',scen:{flag:'USA',watertower:true,trees:'round',forest:true},
+    info:'Rehecha en 2021: lado PRO con cuádruple step-up/step-down a la curva 1, rodillos muy hondos en la recta 3 y una última curva nueva y enorme. Mundiales de 2017 y 2024.',scen:{flag:'USA',watertower:true,trees:'round',forest:true},
     day:{top:0x3a84dc,hor:0xd8eaf8,bot:0x5a6a3a,sun:[0.6,0.5,0.2],sunC:0xfff0d0,hemiS:0xe8f2ff,hemiG:0x6a4a30,hemiI:0.85,dirC:0xffffff,dirI:1.0,fog:[130,650],night:false},
     banners:[['ROCK HILL','#1a2a6a','#fff'],['SOUTH CAROLINA','#d81e2a','#fff'],['UCI BMX WORLD CUP','#111','#ffd21a']],
     // lado PRO 2021 (docs/pista_rockhill_2021.md; medidas ≈ estimadas del video del recorrido de la reapertura)
     prog:[[['to',30],'D1',['f',4],['R',2,0.55,6],['f',14],['su',2.1,4.5,3.0,2.5,1.5,4,8]],
-      [['f',4],['su',1.6,4,3.2,1.9,1.5,3,5],['f',3],'D3',['bj',1.8,4.5,4.5,4]],
+      // recta 2 PRO: perfil de la malla RHR_R2_PRO de Blender, corrido desde el lado de asfalto (salida de la curva 1): doble, step-up a la meseta y loma; el salto a la curva 2 sigue como antes
+      [['pf',[[0,0],[5,0],[5.75,0.02],[6.25,0.08],[6.5,0.14],[7,0.31],[10.26,1.54],[10.76,1.68],[11.01,1.71],[11.26,1.71],[11.76,1.62],[14.26,0.78],[14.76,0.69],[15.01,0.68],[15.26,0.69],[15.76,0.77],[20.01,1.63],[20.51,1.69],[20.76,1.68],[21.01,1.64],[21.51,1.46],[23.51,0.4],[23.76,0.29],[24.01,0.22],[24.26,0.2],[24.51,0.22],[25.01,0.38],[27.26,1.45],[28.01,1.75],[28.26,1.82],[28.76,1.89],[30.01,1.9],[30.76,1.87],[31.01,1.83],[31.26,1.75],[31.51,1.65],[32.26,1.23],[32.51,1.11],[32.76,1.04],[33.01,1.01],[33.51,1.04],[35.76,1.46],[36.26,1.48],[36.51,1.44],[36.76,1.36],[37.01,1.24],[38.01,0.7],[38.51,0.48],[39.26,0.25],[40.26,0.07],[40.76,0.02],[41.26,0],[45.51,0]]],['bj',1.8,4.5,4.5,4]],
       [['f',4],['su',1.7,4.5,2.5,2.6,1.8,4,5],['f',2],['R',1,0.7,7],['R',5,1.2,5],['f',4],'SU'],
       [['f',4],['R',1,0.6,6],['db',1.2,3.5,2.3,2.3,3.5],['R',1,0.6,6],['su',1.0,3,1.5,1.3,1.5,2.5,3.5],['R',2,0.6,6]]]},
 // ---- Red Bull R.Evolution · Mellowpark, Berlín ----
@@ -85,16 +86,7 @@ Object.assign(TRACKS,{
     banners:[['R.EVOLUTION','#1e2a5a','#ffd21a'],['BERLIN WALL','#c8102e','#fff'],['MELLOWPARK','#1e2a5a','#fff']],
     prog:[[['to',31],'GAP',['f',5],'TBL15'],[['f',6],'SU',['f',4],['R',4,0.7,6.5],['f',4],'BOX'],[['f',6],'D2',['f',4],'T1',['f',4]],[['f',6],['R',2,0.6,7]]]}
 });
-// Rock Hill lado AMATEUR (≈ estimado del mismo video): misma sede, curvas, cuádruple, step-up a la última curva y recta final;
-// cambian las líneas de las rectas 1, 2 y 3. Cada variante dibuja la otra línea al costado (alt).
-TRACKS.rockhillam=Object.assign({},TRACKS.rockhill,{name:'ROCK HILL AM',date:'Mundial 2024 · pista 2021 · lado amateur',
-  info:'El lado amateur de la pista de 2021: tabletop nuevo, tabletop de labio alto, doble redondeada y step-ups largos. Comparte con el lado PRO el cuádruple, la última curva y la recta final.',
-  prog:[[['to',30],['tb',1.4,4,5,4],['f',5],['R',1,0.5,6],['to',80],['su',2.1,4.5,3.0,2.5,1.5,4,8]],
-    [['f',4],['tb',1.9,4.5,4,5],['R',1,0.5,5],['f',2],['db',1.8,4.2,3.4,3,5],['f',3],['su',1.5,4,2.5,2.2,2,6,4]],
-    [['f',4],['su',1.8,4.5,2.5,2.8,2,4,6],['f',3],['db',1.7,4,3.2,3,5],['f',2],['db',1.3,3.5,2.5,2.5,4],['f',4],'SU'],
-    TRACKS.rockhill.prog[3]],alt:TRACKS.rockhill.prog});
-TRACKS.rockhill.alt=TRACKS.rockhillam.prog;
-const TRACK_ORDER=['papendal','sarrians','sakarya','santiago','rockhill','rockhillam','beijing','london','rio','tokyo','paris','revo2012','revo2013'];
+const TRACK_ORDER=['papendal','sarrians','sakarya','santiago','rockhill','beijing','london','rio','tokyo','paris','revo2012','revo2013'];
 const MODES={worlds:'CAMPEONATO DEL MUNDO',olympics:'OLIMPIADAS',redbull:'RED BULL R.EVOLUTION'};
 const podiums=()=>+store.get('bmx_podiums',0)||0;
 const olyUnlocked=()=>podiums()>=5;
@@ -111,7 +103,7 @@ let TRACK_ID=TRACKS[HASH.pista]?HASH.pista:TRACKS[store.get('bmx_track','papenda
 if(TRACKS[TRACK_ID].mode==='olympics'&&!olyUnlocked())TRACK_ID='papendal';
 const CUR=TRACKS[TRACK_ID];
 // en los saltos grandes de la sección pro, algunas pistas tienen césped en el hueco (si te quedas corto, caes en el pasto)
-const GRASS_GAP={papendal:true,sarrians:true,sakarya:true,rockhill:true,rockhillam:true,paris:true,santiago:false,tokyo:false,london:false,rio:false,beijing:false,revo2012:false,revo2013:false};
+const GRASS_GAP={papendal:true,sarrians:true,sakarya:true,rockhill:true,paris:true,santiago:false,tokyo:false,london:false,rio:false,beijing:false,revo2012:false,revo2013:false};
 CUR.grassGap=!!GRASS_GAP[TRACK_ID];
 
 /* ============================ FÍSICA Y PISTA ============================ */
@@ -141,7 +133,7 @@ function makeTR(){
     P(lip,H);P(lip+0.6,H*0.94);P(lip+1.4,0.1);P(lip+gap-0.2,0.1);P(lip+0.6+gap,H*0.8);cur=lip+0.6+gap+land;P(cur,0);bjK=k;BJ.push([lip+1.4,lip+gap-0.2]);};   // el hueco queda a ras del piso: por ahí pasa el carril challenger
   const OB={GAP:()=>stepUp(2.4,5,7.0,3.0,1.5,6,8),TBL15:()=>table(2.2,5,15,6.5),BOX:()=>table(2.4,4.5,6,6),BIG:()=>dbl(2.5,5,6,3.8,7),D1:()=>dbl(2.0,4.5,4.4,3.4,6.5),D2:()=>dbl(1.7,4,3.5,2.8,4.5),D3:()=>dbl(1.8,4.2,3.4,3,5),T1:()=>table(1.4,4,6,4.5),T2:()=>table(2.0,4.5,3,7),SU:()=>stepUp(1.5,4,1.8,2.0,2.0,5,6)};
   CUR.prog.forEach((ops,k)=>{curK=k;if(k>0){const lead=k===1?20:k===2?15:8;flatTo(Math.max(cur,B[2*k]+lead-6));}
-    for(const op of ops){if(typeof op==='string')OB[op]();else if(op[0]==='f')flat(op[1]);else if(op[0]==='to')flatTo(op[1]);else if(op[0]==='R')rollers(op[1],op[2],op[3]);else if(op[0]==='su'){trans(op[1],op[2]);stepUp(...op.slice(1));}else if(op[0]==='bj')bermJump(k,...op.slice(1));else if(op[0]==='db')dbl(...op.slice(1));else if(op[0]==='tb')table(...op.slice(1));}
+    for(const op of ops){if(typeof op==='string')OB[op]();else if(op[0]==='f')flat(op[1]);else if(op[0]==='to')flatTo(op[1]);else if(op[0]==='R')rollers(op[1],op[2],op[3]);else if(op[0]==='su'){trans(op[1],op[2]);stepUp(...op.slice(1));}else if(op[0]==='bj')bermJump(k,...op.slice(1));else if(op[0]==='db')dbl(...op.slice(1));else if(op[0]==='tb')table(...op.slice(1));else if(op[0]==='pf'){const c0=cur;for(const [d,h] of op[1])P(c0+d,h);cur=c0+op[1][op[1].length-1][0];}}
     if(k<3){if(bjK!==k&&B[2*k+1]-cur<5)throw new Error('obstáculo muy cerca del peralte en recta '+(k+1));flatTo(B[2*k+1]);flatTo(B[2*k+2]);}
     else{if(FIN-cur<12)throw new Error('obstáculo sobre la meta');flatTo(END);}});
   const raw=new Float32Array(N);let j=0;
@@ -358,10 +350,10 @@ function evalPlan(r,lip,p,a,o){
   }
   const d=t.simDone||{kind:'roll',vt:t.v,vn:0};
   let sc=d.vt*10;if(d.kind==='crash')sc-=1000;else if(d.kind==='hard')sc-=50;else if(d.kind==='case')sc-=40;else if(d.kind==='stall')sc-=500;
-  return{sc,kind:d.kind,vn:d.vn};
+  return{sc,kind:d.kind,vn:d.vn,vt:d.vt};
 }
 // élite: dosifica cuánto absorbe (a=0,5) o tira (o=0,5) para caer justo en la bajada
-function bestPlan(r,lip){let best=null;for(const p of [1,0])for(const a of ELITE?[0,0.5,1]:[0,1])for(const o of ELITE?[0,0.5,1]:[0]){if(a&&o)continue;const e=evalPlan(r,lip,p,a,o);if(!best||e.sc>best.sc+0.01)best={p,a,o,sc:e.sc,kind:e.kind};}SC.pop=false;SC.absK=SC.popK=0;return best;}
+function bestPlan(r,lip){let best=null;for(const p of [1,0])for(const a of ELITE?[0,0.5,1]:[0,1])for(const o of ELITE?[0,0.5,1]:[0]){if(a&&o)continue;const e=evalPlan(r,lip,p,a,o);if(!best||e.sc>best.sc+0.01)best={p,a,o,sc:e.sc,kind:e.kind,vt:e.vt};}SC.pop=false;SC.absK=SC.popK=0;return best;}
 
 /* ---- piloto automático / rivales ---- */
 /* ---- RIVALES QUE APRENDEN: guardan por pista tu línea (posición lateral) y tu velocidad cada 5 m, tu reacción en la puerta
@@ -369,7 +361,30 @@ function bestPlan(r,lip){let best=null;for(const p of [1,0])for(const a of ELITE
 const PB=5,PKEY='bmx_ai_'+TRACK_ID;
 let PROF=(()=>{try{const o=JSON.parse(store.get(PKEY,'null'));if(o&&o.u)return o;}catch(e){}return{n:0,u:[],v:[],av:[],react:null};})();
 let PRUN=null;
-function profReset(){PROF={n:0,u:[],v:[],av:[],react:null};store.set(PKEY,JSON.stringify(PROF));}
+// TÉCNICA (design/ia-rivales-brief.md, "Aprendizaje de técnica"): qué haces en cada labio (PROF.L) y por dónde entras a cada curva (PROF.C)
+const LT_TOL=1.5,LT_MIN=1,LT_OK=0.5,LT_GRIP=0.95,LT_ERR=[0.30,0.20,0.12,0.06,0.02];   // tolerancia del labio (m), pasadas mínimas, tasa mínima sin case, agarre máx. para copiar tu línea, error al copiar por dificultad
+const SIG=TR.lips.map(Math.round).join(',')+'|'+TR.B.map(Math.round).join(',');   // firma de la pista: si cambia, la técnica guardada ya no sirve
+if(PROF.sig!==SIG){PROF.sig=SIG;PROF.L={};PROF.C={};store.set(PKEY,JSON.stringify(PROF));}
+function profReset(){PROF={n:0,u:[],v:[],av:[],react:null,sig:SIG,L:{},C:{}};store.set(PKEY,JSON.stringify(PROF));}
+const curveK=s=>{for(let k=1;k<=3;k++)if(s>=TR.B[2*k-1]&&s<TR.B[2*k])return k;return 0;};
+// tu mejor pasada en el labio (±LT_TOL): la combinación con más velocidad de salida, sin ninguna caída y sin case al menos LT_OK de las veces
+function bestLip(lip){let b=null;for(const k in PROF.L){if(Math.abs(k-lip)>LT_TOL)continue;const K=PROF.L[k];for(const c in K){const e=K[c];if(e.cr||e.n<LT_MIN||(e.n-e.cs)/e.n<LT_OK)continue;if(!b||e.v>b.v)b={p:+c[1],a:+c[3],o:+c[5],v:e.v};}}return b;}
+// tu mejor entrada en la curva k (0 alta, 1 media, 2 baja), solo si saliste más rápido que el promedio de los rivales
+function bestLine(k){const K=PROF.C[k];if(!K||K.av==null)return null;let b=null;for(const e of [0,1,2]){const x=K[e];if(x&&x.n>=LT_MIN&&(!b||x.vo>b.vo))b={f:[5/6,1/2,1/6][e],vo:x.vo,pd:x.pd};}return b&&b.vo>K.av?b:null;}
+// tus pasadas de esta carrera: combinación p/a/o y velocidad 2 m después de tocar el piso en cada labio; entrada y salida de cada curva
+function techSample(p){const R=PRUN;if(!R||EVT.tut)return;
+  for(const r of rivals){if(r.crashT<=0&&r.tps!=null)for(let k=1;k<=3;k++){const e=TR.B[2*k];if(r.tps<e&&r.s>=e){const x=R.rv[k]=R.rv[k]||[0,0];x[0]+=r.v;x[1]++;}}r.tps=r.s;}
+  if(p.crashT>0){const q=R.lp;if(q&&(q.up||q.lip-p.s<2)){q.cr=1;R.L.push({k:Math.round(q.lip),c:'p'+q.p+'a'+q.a+'o'+q.o,v:0,cs:0,cr:1});}R.lp=R.cp=null;return;}
+  let q=R.lp;
+  if(!q&&!p.air&&p.s>25){const l=TR.nextLip(p.s);if(l!=null&&l-p.s<16&&l-p.s>1.4)q=R.lp={lip:l,p:0,a:0,o:0,up:0,ld:0,cs:0};}
+  if(q){const dl=q.lip-p.s;let done=false;
+    if(!q.up){if(p.air){q.up=1;q.o=p.popCD>0.5?1:0;}   // popCD=0.7 solo al tirar
+      else{if(p.pedaling&&dl>1.4&&dl<6)q.p=1;if(p.ctl.absorb&&dl<1.3&&dl>-0.6||p.manual&&dl<6)q.a=1;done=dl<-2;}}
+    else if(!p.air){if(!q.ld)q.ld=p.s;done=p.s>=q.ld+2;}
+    if(done){R.L.push({k:Math.round(q.lip),c:'p'+q.p+'a'+q.a+'o'+q.o,v:p.v,cs:q.cs,cr:0});R.lp=null;}}
+  let cq=R.cp;const ck=curveK(p.s);
+  if(!cq&&ck&&p.s<TR.B[2*ck-1]+3){const hw=TR.hw(p.s),f=(hw-TR.dir(p.s)*p.u)/(2*hw);cq=R.cp={k:ck,e:f>2/3?0:f<1/3?2:1,vi:p.v,vo:null,pd:0};}
+  if(cq){const e=TR.B[2*cq.k];if(p.pedaling&&(TR.bermFrac(p.s)>=0.75||p.s>=e))cq.pd=1;if(p.s>=e&&cq.vo==null)cq.vo=p.v;if(p.s>=e+3){R.C.push(cq);R.cp=null;}}}
 // cuánto te conocen: sube con las carreras en esta pista (llega al máximo a las 12) y con la dificultad
 const LEARN=()=>EVT&&EVT.tut?0:Math.min(1,PROF.n/12)*[0.4,0.55,0.75,0.9,1][diffIdx];
 // tu línea esperada en el punto s (lo que suelen hacer los rivales: leer tu salida de curva, tu labio preferido…)
@@ -379,11 +394,15 @@ function weakAt(s){const b=Math.floor(s/PB),pv=PROF.v[b],av=PROF.av[b];return pv
 function profSample(p,dt){if(!PRUN||p.air||p.crashT>0||p.s<2||p.s>FIN)return;const b=Math.floor(p.s/PB);const R=PRUN;
   R.u[b]=(R.u[b]||0)+p.u*dt;R.v[b]=(R.v[b]||0)+p.v*dt;R.c[b]=(R.c[b]||0)+dt;
   let sv=0,n=0;for(const o of rivals)if(o.crashT<=0&&!o.air&&Math.floor(o.s/PB)===b){sv+=o.v;n++;}if(n){R.av[b]=(R.av[b]||0)+sv/n*dt;R.ac[b]=(R.ac[b]||0)+dt;}}
-function profCommit(dnf){if(!PRUN||EVT.tut||dnf)return;const R=PRUN,k=PROF.n<3?0.5:0.25;
-  for(let b=0;b<R.c.length;b++){if(!R.c[b])continue;const u=R.u[b]/R.c[b],v=R.v[b]/R.c[b];PROF.u[b]=PROF.u[b]==null?u:lerp(PROF.u[b],u,k);PROF.v[b]=PROF.v[b]==null?v:lerp(PROF.v[b],v,k);
+function profCommit(dnf){if(!PRUN||EVT.tut)return;const R=PRUN,k=PROF.n<3?0.5:0.25,r2=o=>o==null?null:Math.round(o*100)/100;
+  // técnica: se guarda también con DNF (las caídas son información)
+  for(const x of R.L){const K=PROF.L[x.k]=PROF.L[x.k]||{},e=K[x.c]=K[x.c]||{n:0,v:0,cs:0,cr:0},m=e.n-e.cr;if(!x.cr)e.v=r2(m?lerp(e.v,x.v,m<3?0.5:0.25):x.v);e.n++;e.cs+=x.cs;e.cr+=x.cr;}
+  for(const x of R.C){const K=PROF.C[x.k]=PROF.C[x.k]||{},e=K[x.e]=K[x.e]||{n:0,vi:0,vo:0,pd:0},w=e.n?(e.n<3?0.5:0.25):1;e.vi=r2(lerp(e.vi,x.vi,w));e.vo=r2(lerp(e.vo,x.vo,w));e.pd=r2(lerp(e.pd,x.pd,w));e.n++;}
+  for(const kk in R.rv){const K=PROF.C[kk]=PROF.C[kk]||{},a=R.rv[kk][0]/R.rv[kk][1];K.av=r2(K.av==null?a:lerp(K.av,a,0.25));}
+  if(!dnf){for(let b=0;b<R.c.length;b++){if(!R.c[b])continue;const u=R.u[b]/R.c[b],v=R.v[b]/R.c[b];PROF.u[b]=PROF.u[b]==null?u:lerp(PROF.u[b],u,k);PROF.v[b]=PROF.v[b]==null?v:lerp(PROF.v[b],v,k);
     if(R.ac[b]){const a=R.av[b]/R.ac[b];PROF.av[b]=PROF.av[b]==null?a:lerp(PROF.av[b],a,k);}}
   if(stats.react!=null&&stats.react<1.2)PROF.react=PROF.react==null?stats.react:lerp(PROF.react,stats.react,0.3);
-  PROF.n++;const r2=o=>o==null?null:Math.round(o*100)/100;store.set(PKEY,JSON.stringify({n:PROF.n,u:PROF.u.map(r2),v:PROF.v.map(r2),av:PROF.av.map(r2),react:r2(PROF.react)}));PRUN=null;}
+  PROF.n++;}store.set(PKEY,JSON.stringify({n:PROF.n,u:PROF.u.map(r2),v:PROF.v.map(r2),av:PROF.av.map(r2),react:r2(PROF.react),sig:PROF.sig,L:PROF.L,C:PROF.C}));PRUN=null;}
 function aiLip(r){const l=TR.nextLip(r.s),v2=Math.max(r.v,4)*Math.max(r.v,4),end=l==null?r.s+16:Math.min(l,r.s+16);
   for(let s=Math.max(r.s-0.3,25);s<end;s+=0.25)if(TR.dh(s)>=0&&TR.dh(s+0.25)<0&&-TR.d2h(s)*v2>G*0.95)return s;return l;}
 function aiCtl(r,dt,ctx){
@@ -396,8 +415,11 @@ function aiCtl(r,dt,ctx){
   if(!r.air){
     if(dl<16&&dl>-0.3){
       if(r.aiT<=0||r.planLip!==lip){
-        if(r.planLip!==lip){r.hes=hab==='sobre'&&Math.random()<0.45;r.impulsive=hab==='emocion'&&Math.random()<0.4;r.mistake=Math.random()<(1-r.tech)*0.55*(1-0.5*DIFF().agg);}
+        if(r.planLip!==lip){r.hes=hab==='sobre'&&Math.random()<0.45;r.impulsive=hab==='emocion'&&Math.random()<0.4;r.mistake=Math.random()<(1-r.tech)*0.55*(1-0.5*DIFF().agg);
+          r.cpy=!r.isPlayer&&LEARN()>0&&Math.random()<LEARN()*r.tech;r.cpyErr=r.cpy&&Math.random()<LT_ERR[diffIdx];}   // ¿copia tu técnica en este labio? (sin memoria no se tira el dado: corren igual que antes)
         r.aiT=r.isPlayer?0.15:0.25;r.planLip=lip;r.plan=bestPlan(r,lip);
+        if(r.cpy&&r.s>25){const m=bestLip(lip);if(m){const e=evalPlan(r,lip,m.p,m.a,m.o);SC.pop=false;SC.absK=SC.popK=0;   // la prueba con su velocidad: sin caerse ni frenarse, y mejor que su plan
+          if(e.kind!=='crash'&&e.kind!=='stall'&&(e.sc>r.plan.sc||m.v>r.plan.vt))r.plan=r.cpyErr?{p:1,a:0,copyFail:true}:{p:m.p,a:m.a,o:m.o,sc:e.sc,kind:e.kind,vt:e.vt,copy:true};}}   // copia mal: vuelve a pedalear sin técnica
         if(r.mistake)r.plan={p:1,a:0};
         if(r.impulsive)r.plan={p:1,a:0};
       }
@@ -412,6 +434,7 @@ function aiCtl(r,dt,ctx){
       const kk=TR.d2h(r.s);
       if(r.leg<15)r.tired=true;else if(r.leg>55)r.tired=false;
       if(r.s>25&&r.pumpOn&&!r.tired&&(sl<-0.035||(kk<-0.02&&r.v*r.v*0.15>G*0.8)))c.absorb=true;else c.pedal=r.v<6||r.v<19.5&&!(r.s>25&&sl>0.14&&r.tech>0.5)&&!(TR.inRoll(r.s)&&r.v>9.5);   // en la sección rítmica no se pedalea: se bombea
+      if(r.lineCopy&&r.lineM.pd>=0.5){const e=TR.B[2*r.lineCopy];if(r.s<e+3&&(r.s>=e||TR.bermFrac(r.s)>=0.75)){c.pedal=true;c.absorb=false;}}   // copió tu curva: si pedaleaste a la salida, él también
     }
   }
   if(hab==='pereza'){r.lazyT-=dt;if(r.lazyT<=0){r.lazyOn=rnd(0.9,1.5);r.lazyT=rnd(5,8);}if(r.lazyOn>0){r.lazyOn-=dt;c.pedal=false;c.absorb=false;}}
@@ -420,7 +443,9 @@ function aiCtl(r,dt,ctx){
   let tu=r.lane;
   const sAhead=r.s+8,dA=TR.dir(sAhead)||TR.dir(r.s);
   const HWA=TR.hw(sAhead),HWr=TR.hw(r.s);
-  if(r.s>30&&dA){const vv=Math.max(r.v,4)*1.08;let best=-dA*(HWA-0.6);for(let k=0;k<=14;k++){const uu=dA*(HWA-0.6)-dA*k*(2*HWA-1.2)/14;if(bermGrip(sAhead+4,uu,vv)<0.82){best=uu;break;}}tu=best;}
+  if(r.s>30&&dA){const vv=Math.max(r.v,4)*1.08;let best=-dA*(HWA-0.6);for(let k=0;k<=14;k++){const uu=dA*(HWA-0.6)-dA*k*(2*HWA-1.2)/14;if(bermGrip(sAhead+4,uu,vv)<0.82){best=uu;break;}}tu=best;
+    {const ck=curveK(r.s)||curveK(sAhead);if(ck!==r.lineK){r.lineK=ck;r.lineCopy=0;r.lineM=!r.isPlayer&&ck&&LEARN()>0&&bestLine(ck);if(r.lineM&&!(Math.random()<LEARN()*r.tech))r.lineM=null;}   // ¿copia tu línea en esta curva?
+      if(r.lineM){const uu=dA*(HWA-2*HWA*r.lineM.f);if(bermGrip(sAhead+4,uu,vv)<LT_GRIP){tu=clamp(uu,-HWA+0.6,HWA-0.6);r.lineCopy=ck;}}}}
   else if(r.s>30)tu=r.lane*0.6;
   for(const o of ctx.riders){if(o===r||o.crashT>0)continue;const ds=o.s-r.s,mate=r.team&&o.team===r.team,gap=mate?1.7:1.1;if(ds>-0.5&&ds<4&&Math.abs(o.u-r.u)<gap){tu=o.u+(r.u>=o.u?gap+0.3:-gap-0.3);}}   // a un compañero de equipo le dejan más espacio
   if(ctx.hazards)for(const hz of ctx.hazards){const ds=hz.s-r.s;if(ds>-2&&ds<(hz.side?7:14)&&Math.abs(hz.u-tu)<1.6){tu=hz.u+(r.u>=hz.u?2.0:-2.0);if(Math.abs(tu)>HWr-0.6)tu=hz.u-(r.u>=hz.u?2.0:-2.0);}}
@@ -1715,7 +1740,7 @@ function setupRace(){
   {const byN={};for(const r of rivals)(byN[r.data.nat]=byN[r.data.nat]||[]).push(r);TEAMS=[];
     for(const n in byN)if(byN[n].length>=2){const t=byN[n];TEAMS.push([n,t.length]);for(const r of t){r.team=n;r.mates=t.filter(o=>o!==r);r.friendly=n===(player&&player.data.nat);}}}
   {const L=LEARN();if(L>0&&PROF.react!=null)for(const r of rivals)if(r.react>PROF.react)r.react=lerp(r.react,Math.max(0.09,PROF.react),0.35*L);}   // si sales rápido, ellos también afinan la salida
-  PRUN={u:[],v:[],c:[],av:[],ac:[]};
+  PRUN={u:[],v:[],c:[],av:[],ac:[],L:[],C:[],rv:{},lp:null,cp:null};
   GP=null;if(gatePickOn()){for(const r of riders)r.picked=false;GP={order:pickOrder(h).map(d=>riders.find(r=>r.data===d)).filter(Boolean),taken:{},i:0,sel:0,done:false};gpAuto();}
   ANN={};msgs=[];bannerO=null;raceT=0;endT=0;allDoneT=0;rank=1;prevRank=1;throwT=0;hint=null;cue=null;
   stats={maxV:0,react:null,crashes:0};gateDrop=0;gateW=0;gateHit=0;gateBar.rotation.x=0;state='intro';stateT=0;
@@ -1830,7 +1855,7 @@ function goTitle(){state='title';stateT=0;applyTheme('day');for(const [r,m] of r
 /* ---- eventos físicos ---- */
 EV={
   takeoff(r,pop){if(r.isPlayer){AU.fx('whoosh');if(TUT){if(pop){TUT.popped=true;TUT.popPress=true;TUT.landed=false;}else if(TUT.waiting&&TUT_STEPS[TUT.i]&&TUT_STEPS[TUT.i].key==='pop'&&!TUT.did)TUT.missPop=true;}}},
-  land(r,kind,vn){motionLand(r,vn);if(r.isPlayer&&vn>2)rumble(clamp(vn/9,0.1,0.9)*(kind==='case'||kind==='flat'?1.3:1),clamp(vn/6,0.2,1),90+vn*14);if(!arcade&&player&&Math.hypot(r.s-player.s,r.u-player.u)<45){const nb=Math.round(clamp(vn*1.6,2,12));for(let i=0;i<nb;i++)emitDust(r,'land',clamp(vn/5,0.6,1.5));}
+  land(r,kind,vn){if(r.isPlayer&&kind==='case'&&PRUN&&PRUN.lp)PRUN.lp.cs=1;motionLand(r,vn);if(r.isPlayer&&vn>2)rumble(clamp(vn/9,0.1,0.9)*(kind==='case'||kind==='flat'?1.3:1),clamp(vn/6,0.2,1),90+vn*14);if(!arcade&&player&&Math.hypot(r.s-player.s,r.u-player.u)<45){const nb=Math.round(clamp(vn*1.6,2,12));for(let i=0;i<nb;i++)emitDust(r,'land',clamp(vn/5,0.6,1.5));}
     if(r.isPlayer&&r.airT>0.75)crowdBump(0.7+Math.min(0.3,(r.airT-0.75)));if(arcade&&vn>2.5)for(let i=0;i<4;i++)emitPuff(r,true);
     if(r.isPlayer&&r.airT>0.7&&kind!=='crash'&&!EVT.tut){airPop={v:WT(r.airT),t:1.6,whip:!!r.whipped};if(r.whipped)AU.fx('pass');}
     if(r.isPlayer)r.whipped=false;
@@ -1895,6 +1920,7 @@ function raceUpdate(dt){
   const n=Math.max(1,Math.ceil(dt*120)),h=dt/n;
   for(let k=0;k<n;k++)for(const r of riders){if(!r.isPlayer&&!r.started)continue;stepRider(r,r.ctl,h*TS,false);}
   for(const r of riders){if(r.cr)stepCrash(r,dt*TS);if(r.winded>0)r.winded-=dt;}
+  if(player&&!player.isAI)techSample(player);
   const p=player;
   if(p.down){const st=crashSettled(p);if(st)p.downT+=dt;p.getUp=Math.max(0,p.getUp-0.18*dt);
     if(consume('getup')||(window.__auto&&Math.random()<dt*9)){p.getUp=Math.min(st?1:0.9,p.getUp+0.12);AU.fx('tick');shake=Math.max(shake,0.15);}
@@ -2650,5 +2676,5 @@ function frame(now){const rawDt=Math.max(0.0001,(now-last)/1000);const dt=Math.m
 applyQuality();goTitle();if(HASH.go==='1'){try{history.replaceState(null,'',location.pathname+location.search+'#pista='+TRACK_ID);}catch(e){}startEvent();}requestAnimationFrame(frame);
 window.__tick=(dt,n)=>{for(let i=0;i<n;i++){pollGamepad(dt);touchVis();update(dt);for(const k in pressed)pressed[k]=false;}};
 window.__g={TR,get FIN(){return FIN;},trackId:TRACK_ID,get meshes(){return riderMeshes;},get replay(){return RP&&{sel:RP.sel,riders:REC.riders};},get state(){return state;},get player(){return player;},get rivals(){return rivals;},get rank(){return rank;},get EVT(){return EVT;},get lastRes(){return lastRes;},
-  evalPlan,bestPlan,stepRider,newRider,keys,pressed,startEvent,setupRace,setState(s){state=s;},startTutorial,get TUT(){return TUT;},info(){return{calls:renderer.info.render.calls,tri:renderer.info.render.triangles,geo:renderer.info.memory.geometries};},setAssist(a){assist=a;},crash(r,c,o){EV.crash(r,c,o);},setCat(i){catIdx=i;},get bbox(){return bbox;},setFmt(f){wcFmt=f;},get EVT(){return EVT;},get gateT(){return gateT;},get gateVoice(){return gateVoice;},get greenT(){return greenT;},get gvReady(){return !!GVOICE.buf;},addPodium};
+  get PROF(){return PROF;},evalPlan,bestPlan,stepRider,newRider,keys,pressed,startEvent,setupRace,setState(s){state=s;},startTutorial,get TUT(){return TUT;},info(){return{calls:renderer.info.render.calls,tri:renderer.info.render.triangles,geo:renderer.info.memory.geometries};},setAssist(a){assist=a;},crash(r,c,o){EV.crash(r,c,o);},setCat(i){catIdx=i;},get bbox(){return bbox;},setFmt(f){wcFmt=f;},get EVT(){return EVT;},get gateT(){return gateT;},get gateVoice(){return gateVoice;},get greenT(){return greenT;},get gvReady(){return !!GVOICE.buf;},addPodium};
 })();

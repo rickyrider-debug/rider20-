@@ -27,13 +27,12 @@ rebufo.
   `pereza` (deja de pedalear de 0,9 a 1,5 s cada 5 a 8 s).
 - **Entre saltos:** pump en las bajadas con probabilidad igual a su técnica; se cansa con piernas < 15 y se recupera
   con > 55; no pedalea en la sección rítmica a más de 9,5 m/s.
-- **IA élite** (`ELITE = !!CUR.alt`, `src/game.js:347`): hoy solo en Rock Hill y Rock Hill AM. Busca la cresta que la
+- **IA élite** (`ELITE = !!CUR.elite`): hoy solo en Rock Hill (`elite:true`). Busca la cresta que la
   va a lanzar (`aiLip`), dosifica absorber o tirar a la mitad y hace pump en cada bajada.
 
-## Error conocido
-- `src/game.js:404`: la asignación `c.pop=…;c.absK=…;c.popK=…` quedó **dentro del comentario** que termina en
-  "aunque venga un salto". Ningún rival tira en los labios aunque su plan lo diga, y la IA élite nunca dosifica
-  `absK`/`popK`. Arreglar junto con el aprendizaje (pendiente).
+## Error arreglado
+- La asignación `c.pop=…;c.absK=…;c.popK=…` de `aiCtl` estaba dentro de un comentario: ningún rival tiraba en los
+  labios. Arreglado en el commit 4eb9593 (prueba `tests/test_pop_rivales.py`).
 
 ## Línea
 - En la curva busca la línea más baja con agarre < 0,82 a su velocidad; si no, la de su carril (×0,6).
@@ -67,10 +66,77 @@ rebufo.
 - Ver también la decisión 3 en [física](fisica-brief.md) (misma velocidad lateral).
 
 ## Pendientes
-- Que aprendan cómo corre Rider: técnica en cada salto, línea en cada curva, mejor pasada por tramo (sobre todo la
-  recta 3 de Rock Hill). Hoy `PROF` no guarda la técnica (pedalear, absorber, tirar) en cada labio.
-- `ELITE` con marca propia de la pista (`elite:true`) en lugar de `CUR.alt`; si no, al quitar ROCK HILL AM la IA
-  élite se apaga.
+- ~~Que aprendan cómo corre Rider~~: hecho (sección "Aprendizaje de técnica"; prueba `tests/test_aprende_tecnica.py`).
+- ~~`ELITE` con marca propia de la pista~~: hecho (`elite:true`, commit 4eb9593).
+- Falta probar que en SÚPER FÁCIL copian menos que en PRO, y medir el costo por cuadro de copiar.
+
+## Aprendizaje de técnica (diseño aprobado por Rider el 2026-12-09)
+
+> Esta sección es diseño **autorizado** *(you said)*, no documentación del código: describe lo que se va a programar.
+> Tipo `/quick-design`: Addition.
+
+### Qué cambia
+Además de dónde vas y a qué velocidad, `PROF` guarda **qué haces** en cada labio y en cada curva y cuánto te rinde. Si
+tu técnica supera el plan propio de un rival, él la prueba y la copia.
+
+### Qué se guarda (solo tus pasadas; nunca el tutorial)
+Dentro del mismo `PROF` de la pista (clave `bmx_ai_<pista>`, localStorage); "MEMORIA DE LOS RIVALES" lo borra todo.
+- **Firma de la pista** (`PROF.sig`): las posiciones de los labios (`TR.lips`) y de los tramos (`TR.B`), redondeadas.
+  Al cargar, si la firma guardada no coincide con la pista actual, la memoria de técnica (`PROF.L`, `PROF.C`) se borra
+  sola y se guarda la firma nueva. (Rock Hill va a cambiar.)
+- **Labios** (`PROF.L`, clave = posición del labio redondeada en metros). Por cada combinación que usaste
+  (por ejemplo `p1a0o1`):
+  - `p` pedaleaste antes de 1,4 m del labio · `a` bajaste el cuerpo en el labio (ir en manual en la aproximación
+    cuenta como `a`) · `o` tiraste (pop);
+  - número de veces, velocidad de salida promedio (velocidad 2 m después de tocar el piso; mezcla como `PROF`: 0,5 las
+    3 primeras veces, luego 0,25), veces con case y **veces con caída**.
+- **Curvas** (`PROF.C`, curvas 1 a 3): entrada **alta, media o baja** (posición lateral al empezar la curva, en tercios
+  del ancho), velocidad de entrada, velocidad de salida al terminar la curva y si pedaleaste en el último cuarto o
+  justo al salir. Mejor pasada = la entrada con más velocidad de salida.
+- **Mejor pasada por labio:** la combinación con más velocidad de salida promedio, entre las que salieron bien
+  (sin case) al menos la mitad de las veces y **con cero caídas**.
+- Se guarda al terminar cada carrera no tutorial, **también con DNF** (las caídas son información). `PROF.n` sigue
+  contando como hoy.
+
+### Cómo lo usan los rivales
+1. **Labio:** al armar su plan (`bestPlan`), el rival busca tu mejor pasada en ese labio (registro a ±1,5 m; sirve
+   también para la cresta de la IA élite). La simula con su velocidad (`evalPlan`) y **la copia** si en la simulación
+   no se cae ni se frena y además (a) da más puntaje que su plan, o (b) tu velocidad de salida real con esa combinación
+   supera la que él predice con su plan. **Una combinación con la que te caíste alguna vez no se copia nunca**, aunque
+   su velocidad de salida sea alta.
+2. **Curva:** si tu mejor pasada salió más rápida que el promedio de los rivales en ese tramo y tu línea de entrada no
+   le resbala a su velocidad (agarre < 0,95), apunta a tu línea. Si pedaleaste a la salida, él también.
+3. **Cuánto copian:** con probabilidad `LEARN() × técnica` del rival. `LEARN()` ya crece con las carreras en la pista
+   (tope a las 12) y con la dificultad (0,4 / 0,55 / 0,75 / 0,9 / 1): en PRO copian mejor; en fáciles, menos.
+4. **Errores al copiar:** además del error que ya tienen, un plan copiado sale mal con probabilidad
+   0,30 / 0,20 / 0,12 / 0,06 / 0,02 (SÚPER FÁCIL → PRO), y vuelven a pedalear sin técnica.
+5. Nada actúa en el tutorial, en los primeros 25 m ni en un rival caído.
+
+### Valores a ajustar (en `game.js`, junto a `LEARN`)
+| Valor | Defecto | Rango |
+|---|---|---|
+| Tolerancia para encontrar el labio | 1,5 m | 0,5 a 3 |
+| Mínimo de pasadas para usar un registro | 1 | 1 a 3 |
+| Tasa mínima sin case de una combinación | 50 % | 30 a 80 % |
+| Agarre máximo para copiar tu línea de curva | 0,95 | 0,8 a 1 |
+| Error al copiar por dificultad | 0,30 a 0,02 | — |
+
+### Criterios de aceptación
+- [ ] Después de una carrera, `PROF.L` y `PROF.C` tienen registros de tus labios y curvas, y siguen tras recargar.
+- [ ] Si cambia la firma de la pista, `PROF.L` y `PROF.C` se borran solos al cargar.
+- [ ] **Labios:** en una pista sin IA élite (donde los rivales nunca tiran solos), tras varias carreras con el piloto
+  automático tirando en los labios, en PRO al menos un rival arma un plan copiado con pop (`o>0`) en un labio donde
+  tiraste.
+- [ ] **Curvas:** tras varias carreras entrando por una línea más rápida en una curva, al menos un rival apunta a esa
+  línea en esa curva.
+- [ ] Una combinación con alguna caída nunca aparece en un plan copiado.
+- [ ] Con la memoria borrada, los rivales corren igual que hoy.
+- [ ] En SÚPER FÁCIL copian menos que en PRO con la misma memoria.
+- [ ] Siguen pasando `tests/run_all.py` y `test_pop_rivales.py`.
+
+### Qué no hace
+No cambia la goma elástica, la velocidad lateral ni el nivel (decisiones 2 a 4, sin aplicar). No guarda whips. No
+comparte memoria entre pistas.
 
 ## Depende de
 [física](fisica-brief.md) (`stepRider`, `bermGrip`), [pistas](pistas-maketr-brief.md) (`TR.nextLip`, `TR.k`),

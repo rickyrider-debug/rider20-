@@ -4,7 +4,7 @@
 import asyncio,pathlib
 from playwright.async_api import async_playwright
 GAME_URL=(pathlib.Path(__file__).resolve().parent.parent/'index.html').as_uri()
-ESPERA={'rockhill':True,'rockhillam':True,'papendal':False}   # True = la IA élite debe tirar en algún labio
+ESPERA={'rockhill':True,'papendal':False}   # True = la IA élite debe tirar en algún labio
 CARRERA="""(()=>{const g=__g;window.__auto=true;g.startEvent();__tick(1/60,40);g.pressed.enter=true;__tick(1/60,1);
   let n=0;while(g.state==='gate'&&n<1500){__tick(1/60,1);n++;}
   const pops={};n=0;
